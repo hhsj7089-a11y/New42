@@ -1,0 +1,3497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>네온 시티 v38 Full — 56구역 · 히든 11종(4슬롯) · 풀 카지노(바카라·사다리)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #070b14; color: #f8fafc; font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif; touch-action: none; }
+  #game { display: block; width: 100vw; height: 100vh; }
+
+  .hud-panel { background: rgba(9, 13, 24, 0.86); border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 10px; backdrop-filter: blur(6px); box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+
+  /* 좌상단 상태 HUD */
+  #top-left { position: fixed; top: 8px; left: 8px; width: 260px; max-width: calc(100vw - 125px); padding: 7px 9px; z-index: 20; font-size: 11px; }
+  #top-left-mini { display: none; position: fixed; top: 8px; left: 8px; z-index: 20; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .tl-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px; }
+  .lv-badge { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; font-weight: 900; padding: 2px 7px; border-radius: 999px; font-size: 11px; }
+  .money-txt { color: #fbbf24; font-weight: 900; font-size: 12px; }
+  .mini-x { background: rgba(148,163,184,0.2); border: none; color: #cbd5e1; border-radius: 5px; width: 20px; height: 20px; cursor: pointer; font-weight: 800; font-size: 11px; }
+  .tl-sub { display: flex; justify-content: space-between; font-size: 10px; color: #93c5fd; margin-bottom: 3px; }
+  .rep-row { display: flex; justify-content: space-between; align-items: center; font-size: 10px; margin-bottom: 4px; padding: 2px 6px; background: rgba(15,23,42,0.7); border-radius: 5px; }
+  .rep-good { color: #34d399; font-weight: 800; }
+  .rep-mid { color: #cbd5e1; font-weight: 700; }
+  .rep-bad { color: #f87171; font-weight: 800; }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-bottom: 5px; }
+  .stat-box { background: rgba(30,41,59,0.75); border: 1px solid rgba(148,163,184,0.22); border-radius: 5px; text-align: center; padding: 2px 0; font-size: 10px; font-weight: 800; color: #e2e8f0; }
+
+  .bar-wrap { position: relative; height: 13px; background: rgba(15,23,42,0.92); border-radius: 999px; overflow: hidden; margin-bottom: 3px; border: 1px solid rgba(255,255,255,0.12); }
+  .bar-fill { height: 100%; transition: width 0.12s linear; }
+  .bar-hp { background: linear-gradient(90deg, #dc2626, #f87171); }
+  .bar-st { background: linear-gradient(90deg, #d97706, #facc15); }
+  .bar-xp { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+  .bar-oxy { background: linear-gradient(90deg, #0284c7, #67e8f9); }
+  .bar-car { background: linear-gradient(90deg, #059669, #34d399); }
+  .bar-fuel { background: linear-gradient(90deg, #ea580c, #fbbf24); }
+  .bar-gas { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
+  .bar-hant { background: linear-gradient(90deg, #7e22ce, #e879f9); }
+  .bar-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; text-shadow: 0 1px 2px #000; }
+
+  #hidden-char-pill { display: none; margin-top: 3px; padding: 3px 6px; border-radius: 6px; background: rgba(239, 68, 68, 0.22); border: 1px solid #f87171; color: #fef08a; font-weight: 900; font-size: 10px; text-align: center; }
+  #ui-alt { display: none; margin-top: 3px; font-size: 10px; color: #86efac; font-weight: 800; }
+  .chip-flow { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+  .mini-chip { display: none; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800; background: rgba(30,41,59,0.9); border: 1px solid #475569; color: #e2e8f0; cursor: pointer; }
+  .mini-chip.danger { background: rgba(153,27,27,0.85); border-color: #f87171; color: #fecaca; }
+  .mini-chip.gold { background: rgba(113,63,18,0.85); border-color: #facc15; color: #fef08a; }
+  .mini-chip.cyan { background: rgba(12,74,110,0.85); border-color: #38bdf8; color: #bae6fd; }
+  .mini-chip.green { background: rgba(6,78,59,0.85); border-color: #34d399; color: #a7f3d0; }
+  .mini-chip.forest-org { background: rgba(127,29,29,0.9); border-color: #ef4444; color: #fca5a5; }
+  .mini-chip.corp { background: rgba(30,58,138,0.85); border-color: #60a5fa; color: #dbeafe; }
+
+  /* 상단 중앙 배너 & 보스/특수모드 HUD */
+  #top-center { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 22; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; width: min(420px, calc(100vw - 160px)); }
+  .banner-pill { display: none; pointer-events: auto; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 900; text-align: center; box-shadow: 0 3px 12px rgba(0,0,0,0.5); }
+  #news-ticker { background: rgba(15,23,42,0.94); border: 1.5px solid #38bdf8; color: #e0f2fe; }
+  #encounter-banner { background: rgba(127,29,29,0.94); border: 1.5px solid #facc15; color: #fef08a; }
+  #multikill-banner { background: linear-gradient(90deg, #b91c1c, #ea580c); border: 1.5px solid #fde047; color: #fff; font-size: 12px; }
+  #invasion-banner { background: rgba(185,28,28,0.95); border: 2px solid #fca5a5; color: #fff; cursor: pointer; }
+  #siege-banner { background: rgba(88,28,135,0.94); border: 1.5px solid #f43f5e; color: #fecdd3; }
+
+  #boss-hud { display: none; pointer-events: auto; width: 100%; padding: 6px 10px; border-radius: 10px; background: rgba(24,10,20,0.92); border: 2px solid #f43f5e; }
+  #boss-hud.enraged { border-color: #f97316; box-shadow: 0 0 18px rgba(249,115,22,0.55); }
+  .boss-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; margin-bottom: 4px; color: #fecdd3; }
+  .boss-bar-bg { position: relative; height: 14px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #fb7185; }
+  #boss-bar-fill { height: 100%; background: linear-gradient(90deg, #be123c, #f43f5e, #fb923c); transition: width 0.1s; }
+
+  #defense-hud, #island-hud, #village-hud { display: none; pointer-events: auto; width: 100%; padding: 6px 10px; border-radius: 10px; background: rgba(9,13,24,0.9); border: 1.5px solid #38bdf8; flex-direction: column; gap: 4px; font-size: 11px; }
+  .mode-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* 우상단 HUD & 메뉴 */
+  #top-right { position: fixed; top: 8px; right: 8px; z-index: 21; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .tr-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .top-btn { background: rgba(15,23,42,0.9); border: 1.5px solid rgba(56,189,248,0.45); color: #f8fafc; border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .top-btn.outlaw { background: rgba(153,27,27,0.92); border-color: #f87171; color: #fef08a; }
+  .zone-box { padding: 4px 8px; text-align: right; font-size: 10px; }
+  #time-line { color: #cbd5e1; font-weight: 700; }
+  .zone-line { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 2px; }
+  #ui-zone { font-weight: 900; color: #f8fafc; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status-pill { padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 900; }
+  .pill-safe { background: rgba(6,78,59,0.9); color: #6ee7b7; border: 1px solid #34d399; }
+  .pill-combat { background: rgba(153,27,27,0.92); color: #fecaca; border: 1px solid #ef4444; }
+  .pill-forest { background: rgba(127,29,29,0.92); color: #fca5a5; border: 1px solid #dc2626; }
+
+  #right-menu-drawer { display: none; flex-direction: column; gap: 4px; padding: 6px; width: 142px; }
+  #right-menu-drawer.open { display: flex; }
+  .drawer-btn { background: rgba(30,41,59,0.92); border: 1px solid rgba(148,163,184,0.3); color: #f8fafc; border-radius: 6px; padding: 5px 7px; font-size: 11px; font-weight: 800; cursor: pointer; text-align: left; }
+
+  #minimap-box { display: flex; flex-direction: column; align-items: center; padding: 4px; gap: 2px; }
+  #minimap-mini { display: none; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .mm-head { display: flex; justify-content: space-between; align-items: center; width: 86px; font-size: 9.5px; font-weight: 800; color: #7dd3fc; }
+  #minimap { border-radius: 6px; border: 1px solid rgba(56,189,248,0.4); background: #070b14; cursor: pointer; }
+  #coord-txt { font-size: 9px; color: #94a3b8; font-weight: 700; }
+
+  /* 조작계 (조이스틱 · 액션 패드 · 하단 4슬롯 스킬바) */
+  #joy-zone { position: fixed; left: 22px; bottom: 26px; width: 112px; height: 112px; border-radius: 50%; background: rgba(15,23,42,0.45); border: 2px solid rgba(56,189,248,0.42); z-index: 25; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  #joy-knob { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7); border: 2px solid #e0f2fe; box-shadow: 0 0 14px rgba(56,189,248,0.65); pointer-events: none; }
+
+  #action-pad { position: fixed; right: 16px; bottom: 20px; z-index: 25; display: grid; grid-template-columns: repeat(3, 56px); gap: 8px; align-items: end; justify-items: center; }
+  .act-btn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); color: #fff; font-weight: 900; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; box-shadow: 0 4px 12px rgba(0,0,0,0.48); touch-action: none; }
+  #btn-atk { width: 68px; height: 68px; font-size: 13px; background: radial-gradient(circle at 35% 35%, #f87171, #b91c1c); border-color: #fecaca; grid-column: 3; grid-row: 2; }
+  #btn-dash { background: radial-gradient(circle at 35% 35%, #fbbf24, #b45309); border-color: #fde68a; grid-column: 2; grid-row: 2; }
+  #btn-dash.active { box-shadow: 0 0 16px #facc15; border-color: #fff; }
+  #btn-dash.mach { background: radial-gradient(circle at 35% 35%, #fb7185, #be123c); box-shadow: 0 0 18px #f43f5e; border-color: #fef08a; }
+  #btn-jump { background: radial-gradient(circle at 35% 35%, #c084fc, #6d28d9); border-color: #e9d5ff; grid-column: 3; grid-row: 1; }
+  #btn-car { display: none; background: radial-gradient(circle at 35% 35%, #34d399, #047857); border-color: #a7f3d0; grid-column: 1; grid-row: 2; }
+  #btn-hidden-passive { display: none; background: radial-gradient(circle at 35% 35%, #38bdf8, #0369a1); border-color: #bae6fd; grid-column: 2; grid-row: 1; }
+  #btn-hidden-passive.on { box-shadow: 0 0 16px #38bdf8; border-color: #fef08a; }
+  #btn-rct-heal { display: none; background: radial-gradient(circle at 35% 35%, #67e8f9, #0e7490); border-color: #cffafe; grid-column: 1; grid-row: 1; }
+
+  #bottom-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 24; display: flex; gap: 6px; padding: 5px 7px; border-radius: 12px; background: rgba(9,13,24,0.84); border: 1.5px solid rgba(56,189,248,0.35); }
+  .slot-btn { position: relative; width: 54px; height: 54px; border-radius: 9px; background: rgba(15,23,42,0.92); border: 1.5px solid #475569; color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+  .slot-btn.weapon { border-color: #f59e0b; }
+  .slot-btn.toggle-on { border-color: #f43f5e; box-shadow: 0 0 12px rgba(244,63,94,0.75); background: rgba(127,29,29,0.75); }
+  .slot-btn.empty-slot { opacity: 0.55; border-style: dashed; }
+  .slot-key { position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 900; color: #94a3b8; }
+  .slot-ico { font-size: 19px; line-height: 1.1; }
+  .slot-name { font-size: 9px; font-weight: 800; color: #e2e8f0; max-width: 50px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slot-cd { display: none; position: absolute; inset: 0; background: rgba(2,6,23,0.78); color: #fde047; font-size: 13px; font-weight: 900; align-items: center; justify-content: center; }
+
+  /* 상호작용 · 대화 · 보조 바 */
+  #interact-btn, #talk-btn { display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 26; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.55); }
+  #interact-btn { bottom: 82px; background: linear-gradient(135deg, #059669, #10b981); border: 2px solid #a7f3d0; color: #fff; }
+  #talk-btn { bottom: 124px; background: linear-gradient(135deg, #2563eb, #38bdf8); border: 2px solid #bae6fd; color: #fff; }
+
+  #custom-interior-bar { display: none; position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 26; gap: 6px; padding: 6px 10px; border-radius: 10px; background: rgba(9,13,24,0.92); border: 1.5px solid #34d399; }
+  #build-preview-bar { display: none; position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 28; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: rgba(9,13,24,0.95); border: 2px solid #facc15; max-width: 94vw; font-size: 11px; }
+  #sport-hud { display: none; position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 28; flex-direction: column; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 12px; background: rgba(9,13,24,0.95); border: 2px solid #fb923c; width: min(320px, 92vw); }
+  .sport-gauge { position: relative; width: 100%; height: 18px; background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid #64748b; }
+  .sport-zone { position: absolute; left: 37%; width: 26%; top: 0; bottom: 0; background: rgba(52,211,153,0.75); }
+  #sport-cursor { position: absolute; top: 0; bottom: 0; width: 6px; background: #fde047; transform: translateX(-50%); }
+
+  body.layout-edit-mode #joy-zone, body.layout-edit-mode #action-pad, body.layout-edit-mode #bottom-bar { outline: 2px dashed #facc15; }
+  #layout-editor-bar { display: none; position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(9,13,24,0.96); border: 2px solid #38bdf8; font-size: 11px; max-width: 95vw; }
+
+  /* 토스트 & 모달 */
+  #toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 80; padding: 7px 14px; border-radius: 999px; background: rgba(15,23,42,0.95); border: 1.5px solid #38bdf8; color: #f8fafc; font-size: 12px; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity 0.25s; max-width: 90vw; text-align: center; }
+  #modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.76); z-index: 50; align-items: center; justify-content: center; padding: 12px; }
+  .modal-box { width: min(520px, 96vw); max-height: 88vh; display: flex; flex-direction: column; background: #0f172a; border: 2px solid #38bdf8; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,0.68); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #1e293b; border-bottom: 1px solid #334155; }
+  #modal-title { font-size: 14px; font-weight: 900; color: #f8fafc; }
+  #modal-body { padding: 11px 13px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+
+  .card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(30,41,59,0.82); border: 1px solid #334155; }
+  .card-title { font-weight: 800; font-size: 12px; color: #f8fafc; }
+  .card-desc { font-size: 10.5px; color: #94a3b8; margin-top: 2px; line-height: 1.35; }
+  .m-btn { background: #2563eb; border: none; color: #fff; border-radius: 7px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .m-btn.green { background: #059669; }
+  .m-btn.amber { background: #d97706; }
+  .m-btn.red { background: #dc2626; }
+  .m-btn.purple { background: #7e22ce; }
+  .m-btn.gray { background: #475569; color: #cbd5e1; }
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .tab-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; border-radius: 7px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+  .info-chip { background: #1e293b; border: 1px solid #334155; border-radius: 999px; padding: 3px 9px; font-size: 10.5px; color: #cbd5e1; }
+  .code-input { flex: 1; padding: 7px 10px; border-radius: 7px; border: 1.5px solid #475569; background: #090d16; color: #f8fafc; font-size: 12px; font-weight: 700; }
+  .note-textarea { width: 100%; height: 110px; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #090d16; color: #f8fafc; font-size: 12px; resize: vertical; }
+  .save-slot-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(15,23,42,0.9); border: 1.5px solid #334155; }
+  .save-slot-card.active-slot { border-color: #38bdf8; }
+  .floor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .floor-btn { padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: 900; cursor: pointer; }
+  .floor-btn.cur { background: #0284c7; border-color: #38bdf8; }
+
+  /* 카지노 6종 (블랙잭 · 하이로우 · 슬롯 · 네온 바카라 · 네온 사다리 · 사채) */
+  .casino-stage { background: radial-gradient(circle at top, #065f46, #022c22); border: 2px solid #10b981; border-radius: 11px; padding: 11px; text-align: center; }
+  .casino-stage.baccarat { background: radial-gradient(circle at top, #4c1d95, #1e1b4b); border-color: #c084fc; }
+  .casino-stage.ladder { background: radial-gradient(circle at top, #1e293b, #090d16); border-color: #facc15; }
+  .slot-reels { display: flex; justify-content: center; gap: 10px; margin-bottom: 8px; }
+  .reel-box { width: 52px; height: 52px; border-radius: 8px; background: #0f172a; border: 2px solid #facc15; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #fde047; }
+  .bj-side-lbl { font-size: 11px; color: #a7f3d0; font-weight: 800; margin-bottom: 4px; }
+  .bj-hand-row { display: flex; justify-content: center; gap: 6px; min-height: 60px; margin-bottom: 7px; flex-wrap: wrap; }
+  .bj-card { width: 42px; height: 58px; border-radius: 6px; background: #f8fafc; color: #0f172a; border: 1.5px solid #cbd5e1; display: flex; flex-direction: column; justify-content: space-between; padding: 3px 4px; font-size: 11px; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,0.45); }
+  .bj-card.red { color: #dc2626; }
+  .bj-card.back { background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 6px, #1d4ed8 6px, #1d4ed8 12px); color: #fde047; align-items: center; justify-content: center; font-size: 18px; }
+  .bac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .bac-box { background: rgba(15,23,42,0.72); border: 1.5px solid #64748b; border-radius: 9px; padding: 7px; }
+  .bac-box.win { border-color: #facc15; box-shadow: 0 0 14px rgba(250,204,21,0.55); }
+  .streak-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #b91c1c; color: #fef08a; font-size: 10.5px; font-weight: 900; margin-bottom: 6px; }
+  .ladder-svg { width: 100%; max-width: 340px; height: 156px; background: #070b14; border: 1.5px solid #334155; border-radius: 9px; margin: 6px auto; display: block; }
+  .ladder-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 6px 0; }
+  .stock-card { padding: 8px 10px; border-radius: 9px; background: #1e293b; border: 1px solid #334155; display: flex; flex-direction: column; gap: 5px; }
+  .stock-head { display: flex; justify-content: space-between; align-items: center; }
+  .stock-price-up { color: #f87171; font-weight: 900; } .stock-price-dn { color: #38bdf8; font-weight: 900; }
+  .stock-actions { display: flex; gap: 5px; }
+  .chat-box { max-height: 150px; overflow-y: auto; background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 7px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+  .chat-msg.sys { color: #93c5fd; }
+
+  /* 전체 지도 · 이동 연출 · 오락실 · 튜토리얼 · 게임오버 */
+  #worldmap-backdrop, #subway-overlay, #arcade-overlay, #tutorial-overlay, #gameover-overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.85); z-index: 65; align-items: center; justify-content: center; padding: 12px; }
+  .wm-box { width: min(860px, 96vw); height: min(560px, 88vh); background: #0f172a; border: 2px solid #38bdf8; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+  .wm-body { flex: 1; display: flex; overflow: hidden; }
+  #worldmap-legend { width: 235px; overflow-y: auto; padding: 8px; background: #0b1120; border-right: 1px solid #1e293b; display: flex; flex-direction: column; gap: 5px; }
+  .leg-item { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 7px; background: rgba(30,41,59,0.75); border: 1px solid #334155; cursor: pointer; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  #worldmap-canvas { flex: 1; display: block; }
+  .sub-box { width: min(460px, 94vw); background: #0f172a; border: 2px solid #38bdf8; border-radius: 14px; padding: 14px; text-align: center; display: flex; flex-direction: column; gap: 8px; }
+  .sub-track { position: relative; height: 12px; background: #1e293b; border-radius: 999px; overflow: visible; margin: 6px 0; }
+  #subway-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 999px; }
+  #subway-train-ico { position: absolute; top: -10px; left: 4%; transform: translateX(-50%); font-size: 20px; }
+  .tut-box { width: min(440px, 94vw); background: #0f172a; border: 2px solid #38bdf8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .tut-dots { display: flex; gap: 6px; justify-content: center; }
+  .tut-dot { width: 8px; height: 8px; border-radius: 50%; background: #334155; }
+  .tut-dot.active { background: #38bdf8; width: 18px; border-radius: 999px; }
+  .go-box { width: min(420px, 94vw); background: #18090c; border: 2px solid #ef4444; border-radius: 14px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- 좌상단 상태 HUD -->
+<div id="top-left-mini" class="hud-panel" onclick="toggleLeftHud(true)">📊 상태창 열기</div>
+<div id="top-left" class="hud-panel">
+  <div class="tl-head">
+    <span id="ui-lv" class="lv-badge">Lv.1/500</span>
+    <span id="ui-money" class="money-txt">$450</span>
+    <button class="mini-x" onclick="toggleLeftHud(false)">×</button>
+  </div>
+  <div class="tl-sub"><span id="ui-tier">등급: 일반인</span><span id="ui-conq">요새 0/56</span></div>
+  <div class="rep-row"><span>⭐ 시민 평판</span><span id="ui-rep" class="rep-mid">보통 (0)</span></div>
+  <div class="stat-row">
+    <div id="st-vit" class="stat-box">체1</div>
+    <div id="st-pow" class="stat-box">힘1</div>
+    <div id="st-spd" class="stat-box">속1</div>
+    <div id="st-tec" class="stat-box">기1</div>
+  </div>
+  <div class="bar-wrap"><div id="bar-hp" class="bar-fill bar-hp" style="width:100%"></div><div id="txt-hp" class="bar-txt">80 / 80</div></div>
+  <div class="bar-wrap"><div id="bar-st" class="bar-fill bar-st" style="width:100%"></div><div id="txt-st" class="bar-txt">85 / 85</div></div>
+  <div class="bar-wrap"><div id="bar-xp" class="bar-fill bar-xp" style="width:0%"></div><div id="txt-xp" class="bar-txt">성장 0%</div></div>
+  <div id="oxy-hp-wrap" class="bar-wrap" style="display:none"><div id="bar-oxy" class="bar-fill bar-oxy" style="width:100%"></div><div id="txt-oxy" class="bar-txt">🏊 산소 100%</div></div>
+  <div id="car-hp-wrap" class="bar-wrap" style="display:none"><div id="bar-car" class="bar-fill bar-car" style="width:100%"></div><div id="txt-car" class="bar-txt">차량 내구</div></div>
+  <div id="car-fuel-wrap" class="bar-wrap" style="display:none"><div id="bar-fuel" class="bar-fill bar-fuel" style="width:100%"></div><div id="txt-fuel" class="bar-txt">⛽ 연료</div></div>
+  <div id="levi-gas-wrap" class="bar-wrap" style="display:none"><div id="bar-levi-gas" class="bar-fill bar-gas" style="width:100%"></div><div id="txt-levi-gas" class="bar-txt">💨 입체기동 가스 60.0s</div></div>
+  <div id="hantengu-wrap" class="bar-wrap" style="display:none"><div id="bar-hantengu" class="bar-fill bar-hant" style="width:0%"></div><div id="txt-hantengu" class="bar-txt">👹 한텐구 본체 · 재변신 대기</div></div>
+  <div id="hidden-char-pill"></div>
+  <div id="ui-alt">🏔️ 산악 고도: 0m</div>
+  <div class="chip-flow">
+    <div id="final-fort-chip" class="mini-chip gold" onclick="navToFinalFortress()">🏯 산악 최종 요새</div>
+    <div id="forest-org-chip" class="mini-chip forest-org">🌲 숲 조직</div>
+    <div id="corp-chip" class="mini-chip corp" onclick="openModal('corp_career')">💼 기업</div>
+    <div id="sunburn-chip" class="mini-chip danger">☀️ 햇빛 화상!</div>
+    <div id="wanted-chip" class="mini-chip danger">🚨 수배</div>
+    <div id="police-support-chip" class="mini-chip cyan" onclick="requestPoliceSupport()">🚔 경찰 지원 [P]</div>
+    <div id="taxi-banner" class="mini-chip gold">🚕 택시 미션</div>
+    <div id="delivery-banner" class="mini-chip gold">📦 배달 미션</div>
+    <div id="debt-banner" class="mini-chip danger" onclick="openModal('casino_games')">⚠️ 사채 연체</div>
+    <div id="bounty-banner" class="mini-chip danger">🎯 현상수배</div>
+    <div id="nav-banner" class="mini-chip cyan" onclick="clearNavTarget()"><span id="nav-banner-txt">🧭 내비</span> ✕</div>
+  </div>
+</div>
+
+<!-- 상단 중앙 배너 & 보스/특수모드 HUD -->
+<div id="top-center">
+  <div id="news-ticker" class="banner-pill"></div>
+  <div id="encounter-banner" class="banner-pill"></div>
+  <div id="multikill-banner" class="banner-pill"></div>
+  <div id="boss-hud">
+    <div class="boss-top"><span id="boss-name-txt">보스</span><span id="boss-phase-txt">BOSS</span></div>
+    <div class="boss-bar-bg"><div id="boss-bar-fill" style="width:100%"></div><div id="boss-bar-txt" class="bar-txt">0 / 0</div></div>
+  </div>
+  <div id="invasion-banner" class="banner-pill" onclick="openModal('invasion_response')"></div>
+  <div id="siege-banner" class="banner-pill"></div>
+
+  <div id="defense-hud">
+    <div class="mode-row"><b id="def-wave-txt" style="color:#fb923c">🛡️ WAVE 1</b><b id="def-pt-txt" style="color:#fde047">⚡ 220 PT</b></div>
+    <div class="bar-wrap" style="margin:0"><div id="def-core-fill" class="bar-fill bar-xp" style="width:100%"></div><div id="def-core-txt" class="bar-txt">기지 코어 1200 / 1200</div></div>
+    <div class="mode-row">
+      <button class="m-btn gray" onclick="placeDefenseItem('wall')">🧱 벽(40)</button>
+      <button class="m-btn" onclick="placeDefenseItem('turret')">🔫 포탑(100)</button>
+      <button class="m-btn red" onclick="placeDefenseItem('mine')">💣 지뢰(60)</button>
+      <button class="m-btn green" onclick="repairAllDefenseWalls()">🔧 수리(50)</button>
+    </div>
+  </div>
+  <div id="island-hud">
+    <div class="mode-row"><span id="isl-wood-txt">🪵 목재 0</span><span id="isl-stone-txt">🪨 석재 0</span><button class="m-btn green" onclick="buildIslandCabin()">🏡 통나무집 (6/4)</button></div>
+  </div>
+  <div id="village-hud">
+    <div class="mode-row"><span>🏡 큰 섬 평화 휴양 마을</span><button class="m-btn" onclick="returnToMainland()">🚢 본토 귀항</button></div>
+  </div>
+</div>
+
+<!-- 우상단 HUD & 메뉴 -->
+<div id="top-right">
+  <div class="tr-btns">
+    <button id="btn-atk-mode" class="top-btn" onclick="toggleAttackMode()">🛡️ 일반</button>
+    <button class="top-btn" onclick="openModal('casino_games')">🎰 카지노</button>
+    <button class="top-btn" onclick="openModal('internet_notes')">📱 폰</button>
+    <button id="btn-toggle-menu" class="top-btn" onclick="toggleRightMenu()">☰ 메뉴 ▼</button>
+    <button id="btn-fs" class="top-btn" onclick="toggleFullscreen()">⛶</button>
+  </div>
+  <div id="right-menu-drawer" class="hud-panel">
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('hidden_code')">✨ 히든 11종 선택</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('weapons')">🎒 무기 교체</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('skills')">⚡ 스킬 세팅</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('train_status')">🥋 스탯 · 훈련</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('corp_career')">💼 기업 진급 · 직장</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('taxi_delivery')">🚕 택시 · 📦 배달</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('internet_chat')">💬 단톡방 · 현상수배</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('allies')">👥 동료 · 혈귀</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('build_menu')">🏗️ 건축 · 부동산</button>
+    <button class="drawer-btn" onclick="toggleRightMenu();openModal('settings')">⚙️ 설정 · 세이브</button>
+  </div>
+  <div class="hud-panel zone-box">
+    <div id="time-line">1일차 · 09:00 · ☀️ 맑음</div>
+    <div class="zone-line"><span id="ui-zone">주거 안전구역</span><span id="ui-combat" class="status-pill pill-safe">🛡️ 안전구역</span></div>
+  </div>
+  <div id="minimap-mini" class="hud-panel" onclick="toggleMinimapHud(true)">🗺️ 지도</div>
+  <div id="minimap-box" class="hud-panel">
+    <div class="mm-head"><span onclick="openWorldMap()" style="cursor:pointer">🗺️ 전체지도</span><button class="mini-x" onclick="toggleMinimapHud(false)">×</button></div>
+    <canvas id="minimap" width="86" height="64" onclick="openWorldMap()"></canvas>
+    <div style="display:flex;gap:4px;align-items:center"><button class="mini-x" onclick="adjustZoom(-0.12)">-</button><span id="coord-txt">0m, 0m</span><button class="mini-x" onclick="adjustZoom(0.12)">+</button></div>
+  </div>
+</div>
+
+<!-- 상호작용 & 보조 바 -->
+<button id="talk-btn" onclick="openSmallTalk()">[F] 💬 시민 대화</button>
+<button id="interact-btn" onclick="triggerInteract()">[E] 입장</button>
+
+<div id="custom-interior-bar">
+  <button class="m-btn green" onclick="openModal('interior_deco')">🛠️ 실내 가구 배치</button>
+</div>
+
+<div id="build-preview-bar">
+  <b id="bp-title" style="color:#fde047">📐 건축 영역</b>
+  <button class="m-btn gray" onclick="resizeBuildPreview(-40,0,0)">W-</button><span id="bp-w-txt">W:200</span><button class="m-btn gray" onclick="resizeBuildPreview(40,0,0)">W+</button>
+  <button class="m-btn gray" onclick="resizeBuildPreview(0,-40,0)">H-</button><span id="bp-h-txt">H:140</span><button class="m-btn gray" onclick="resizeBuildPreview(0,40,0)">H+</button>
+  <button class="m-btn gray" onclick="resizeBuildPreview(0,0,-1)">F-</button><span id="bp-f-txt">2F</span><button class="m-btn gray" onclick="resizeBuildPreview(0,0,1)">F+</button>
+  <span id="bp-cost-txt" style="color:#7dd3fc"></span>
+  <button class="m-btn" onclick="snapBuildPreviewToPlayer()">내 앞</button>
+  <button class="m-btn green" onclick="confirmBuildPreview()">확정</button>
+  <button class="m-btn red" onclick="cancelBuildPreview()">취소</button>
+</div>
+
+<div id="sport-hud">
+  <b id="sport-title" style="color:#fde047">🏀 스포츠 경기</b>
+  <span id="sport-score" style="font-size:11px;color:#e2e8f0">성공: 0 / 5</span>
+  <div class="sport-gauge"><div class="sport-zone"></div><div id="sport-cursor" style="left:15%"></div></div>
+  <div style="display:flex;gap:8px;width:100%"><button class="m-btn amber" style="flex:1" onclick="triggerSportShoot()">🎯 슛! [Space]</button><button class="m-btn gray" onclick="stopSportGame(false)">종료</button></div>
+</div>
+
+<div id="layout-editor-bar">
+  <b style="color:#38bdf8">🎛️ 버튼 편집</b>
+  <button id="le-tab-joy" class="tab-btn active" onclick="selectLayoutTarget('joy')">조이스틱</button>
+  <button id="le-tab-act" class="tab-btn" onclick="selectLayoutTarget('act')">액션패드</button>
+  <button id="le-tab-bar" class="tab-btn" onclick="selectLayoutTarget('bar')">스킬바</button>
+  <label>크기 <input id="le-scale" type="range" min="0.65" max="1.35" step="0.05" value="1" oninput="updateLayoutSlider()" /><span id="le-scale-val">100%</span></label>
+  <label>투명 <input id="le-alpha" type="range" min="0.4" max="1" step="0.05" value="1" oninput="updateLayoutSlider()" /><span id="le-alpha-val">100%</span></label>
+  <button class="m-btn red" onclick="resetControlLayout()">초기화</button>
+  <button class="m-btn green" onclick="closeLayoutEditor()">완료</button>
+</div>
+
+<!-- 하단 조작계 -->
+<div id="joy-zone"><div id="joy-knob"></div></div>
+
+<div id="bottom-bar">
+  <div class="slot-btn weapon" onclick="openModal('weapons')">
+    <span class="slot-key">W</span><div id="slot-w-ico" class="slot-ico">🥊</div><div id="slot-w-name" class="slot-name">너클</div>
+  </div>
+  <div id="sk0-btn" class="slot-btn" onclick="useSkill(0)"><span class="slot-key">1</span><div id="sk0-ico" class="slot-ico">🥊</div><div id="sk0-name" class="slot-name">원투</div><div id="sk0-cd" class="slot-cd"></div></div>
+  <div id="sk1-btn" class="slot-btn" onclick="useSkill(1)"><span class="slot-key">2</span><div id="sk1-ico" class="slot-ico">➖</div><div id="sk1-name" class="slot-name">빈칸</div><div id="sk1-cd" class="slot-cd"></div></div>
+  <div id="sk2-btn" class="slot-btn" onclick="useSkill(2)"><span class="slot-key">3</span><div id="sk2-ico" class="slot-ico">➖</div><div id="sk2-name" class="slot-name">빈칸</div><div id="sk2-cd" class="slot-cd"></div></div>
+  <div id="sk3-btn" class="slot-btn empty-slot" style="display:none" onclick="useSkill(3)"><span class="slot-key">4</span><div id="sk3-ico" class="slot-ico">➖</div><div id="sk3-name" class="slot-name">빈칸</div><div id="sk3-cd" class="slot-cd"></div></div>
+</div>
+
+<div id="action-pad">
+  <button id="btn-rct-heal" class="act-btn" onclick="useReverseCursedHeal()">✨<br>반전</button>
+  <button id="btn-hidden-passive" class="act-btn" onclick="toggleHiddenPassive()">♾️<br>패시브</button>
+  <button id="btn-jump" class="act-btn" onclick="triggerPlayerJump()">⬆️<br>점프</button>
+  <button id="btn-car" class="act-btn" onclick="toggleVehicle()">🚗<br>탑승</button>
+  <button id="btn-dash" class="act-btn">⚡<br>질주</button>
+  <button id="btn-atk" class="act-btn">⚔️<br>공격</button>
+</div>
+
+<!-- 토스트 & 오버레이 모달 -->
+<div id="toast"></div>
+
+<div id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-head"><span id="modal-title">메뉴</span><button class="m-btn red" onclick="closeModal()">닫기</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="worldmap-backdrop" onclick="if(event.target===this) closeWorldMap()">
+  <div class="wm-box">
+    <div class="modal-head">
+      <span style="font-weight:900;font-size:13px">🗺️ 네온 시티 전체 지도 · <span id="wm-pos-info" style="color:#7dd3fc">0m, 0m</span></span>
+      <button class="m-btn red" onclick="closeWorldMap()">닫기</button>
+    </div>
+    <div class="wm-body">
+      <div id="worldmap-legend"></div>
+      <canvas id="worldmap-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<div id="subway-overlay">
+  <div class="sub-box">
+    <b id="subway-title-txt" style="color:#38bdf8;font-size:14px">🚇 이동 중...</b>
+    <div id="subway-route-txt" style="font-size:11px;color:#cbd5e1"></div>
+    <canvas id="subway-anim-canvas" width="420" height="150" style="width:100%;border-radius:8px;border:1px solid #334155"></canvas>
+    <div class="sub-track"><div id="subway-fill"></div><div id="subway-train-ico">🚇</div></div>
+    <div id="subway-eta-txt" style="font-size:11px;color:#fde047;font-weight:800"></div>
+  </div>
+</div>
+
+<div id="arcade-overlay">
+  <div class="sub-box" style="border-color:#e879f9">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b id="arcade-title" style="color:#f0abfc;font-size:13px">🕹️ 오락실</b>
+      <b id="arcade-score" style="color:#fde047;font-size:12px">점수: 0</b>
+    </div>
+    <canvas id="arcade-canvas" width="400" height="220" style="width:100%;border-radius:8px;border:1px solid #4c1d95"></canvas>
+    <div id="arcade-hint" style="font-size:11px;color:#cbd5e1"></div>
+    <div id="arcade-ctrls" style="display:flex;gap:8px;justify-content:center"></div>
+    <button class="m-btn gray" onclick="closeArcadeGame()">나가기</button>
+  </div>
+</div>
+
+<div id="tutorial-overlay">
+  <div class="tut-box">
+    <span id="tut-badge" class="info-chip" style="align-self:flex-start;color:#38bdf8">PROLOGUE</span>
+    <h3 id="tut-title" style="font-size:15px;color:#fef08a"></h3>
+    <div id="tut-body" style="font-size:12px;line-height:1.55;color:#e2e8f0"></div>
+    <div id="tut-dots" class="tut-dots"></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px">
+      <button class="m-btn gray" onclick="stepTutorial(-1)">◀ 이전</button>
+      <button class="m-btn gray" onclick="finishTutorial()">건너뛰기</button>
+      <button id="tut-next-btn" class="m-btn green" onclick="stepTutorial(1)">다음 ▶</button>
+    </div>
+  </div>
+</div>
+
+<div id="gameover-overlay">
+  <div class="go-box">
+    <h2 style="color:#f87171;font-size:20px">💀 GAME OVER</h2>
+    <div id="go-sub-txt" style="font-size:12px;color:#fecaca;line-height:1.5"></div>
+    <div id="go-stats-box" style="font-size:11px;color:#e2e8f0;background:rgba(15,23,42,0.85);padding:9px;border-radius:8px;line-height:1.6"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:4px">
+      <button class="m-btn green" onclick="loadFromGameOver()">📂 세이브 불러오기</button>
+      <button class="m-btn red" onclick="resetGame()">🔄 처음부터 다시</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const mmCanvas = document.getElementById('minimap');
+  const mmCtx = mmCanvas.getContext('2d');
+  const wmCanvas = document.getElementById('worldmap-canvas');
+  const wmCtx = wmCanvas.getContext('2d');
+  const subCanvas = document.getElementById('subway-anim-canvas');
+  const subCtx = subCanvas.getContext('2d');
+  const arcCanvas = document.getElementById('arcade-canvas');
+  const arcCtx = arcCanvas.getContext('2d');
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  const safeStore = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} }
+  };
+
+  // === v38 월드 상수 (외곽 기준 10% 축소 + 외곽 험준한 산악 능선 절벽) ===
+  const PX_PER_METER = 18;
+  const CHUNK_SIZE = 720;
+  const ROAD_W = 104;
+  const ROAD_W_DT = 156;
+  const SIDEWALK_W = 24;
+  const SAFE_HUB_RADIUS = 720;
+
+  const WORLD_RADIUS = 16200;
+  const RIDGE_INNER_R = 14850;
+  const RIDGE_WALL_R = 15450;
+  const MAX_LEVEL = 500;
+  const DAY_MINUTES_PER_SEC = 1.65;
+  const TRANSFER_WINDOW_MIN = 35; // 대중교통 무료 환승 허용 시간(게임 내 분)
+  const FINAL_FORTRESS_ID = 'd_56';
+
+  const ISLAND_R = 540;
+  const VILLAGE_R = 660;
+  const DEFENSE_W = 1120;
+  const DEFENSE_H = 820;
+
+  // 모바일 렉 방지용 이펙트 상한선
+  const FX_CAP = {
+    particles: 150,
+    debris: 60,
+    slashes: 38,
+    spaceSlashes: 42,
+    crescent: 34,
+    tentacles: 26,
+    afterimages: 22,
+    shockwaves: 18,
+    flyingCars: 12
+  };
+
+  const ZONES = [
+    { id: 'downtown', name: '네온 도심', rMin: 0, rMax: 3600, ground: '#1a2335', road: '#131b2b', sidewalk: '#2e3c54' },
+    { id: 'midtown', name: '상업·주거 지구', rMin: 3600, rMax: 7600, ground: '#1e2736', road: '#161f2e', sidewalk: '#334155' },
+    { id: 'industrial', name: '공업·항만 외곽', rMin: 7600, rMax: 11200, ground: '#262321', road: '#1c1917', sidewalk: '#3f3834' },
+    { id: 'mountain', name: '험준한 산악·숲 지대', rMin: 11200, rMax: WORLD_RADIUS, ground: '#132a1d', road: '#2b241d', sidewalk: '#213a2a' }
+  ];
+
+  // 히든 캐릭터 공통 물리 & 통합 코드
+  const HIDDEN_UNLOCK_CODE = 'Allwp2oedksllqpq';
+  const HIDDEN_PHYS = { walkSpd: 310, dashSpd: 690, machSpd: 1320, reactionSlowFactor: 0.12 };
+
+  // === v38 히든 캐릭터 11종 (4슬롯 통일 · 3스킬은 4번 빈칸) ===
+  const HIDDEN_CATS = [
+    { id: 'sword_curse', name: '⚔️ 검귀 · 주술계 (8종)' },
+    { id: 'fantasy', name: '❄️ 판타지계 · 상현 (2종)' },
+    { id: 'superhuman', name: '💨 초인계 (1종)' }
+  ];
+
+  const HIDDEN_CHARS = {
+    yoriichi: {
+      id: 'yoriichi', cat: 'sword_curse', name: '츠기쿠니 요리이치', title: '해의 호흡 시조',
+      aura: '#ef4444', shirt: '#f59e0b', haori: '#b91c1c', hair: '#1c1917',
+      weaponIco: '🔥', weaponName: '혁도', breathRegen: true,
+      desc: '호흡 자가 회복 · 모든 공격 건물 파괴 · 일섬열광 & 13형',
+      skills: [
+        { name: '일섬열광', ico: '☀️', cd: 2.2, desc: '눈부신 섬광과 함께 전방 초고속 돌진 참격' },
+        { name: '원무일섬', ico: '🔥', cd: 3.5, desc: '화염 원형 검기로 주변 일대 초토화' },
+        { name: '13형', ico: '🌀', cd: 0.5, toggle: true, desc: 'ON/OFF — 주변 모든 적·건물·전차 연속 난도질' },
+        null
+      ]
+    },
+    sukuna: {
+      id: 'sukuna', cat: 'sword_curse', name: '료멘 스쿠나', title: '저주의 왕',
+      aura: '#dc2626', shirt: '#18181b', haori: '#dc2626', hair: '#f472b6',
+      weaponIco: '👹', weaponName: '어주자', hasRctHeal: true,
+      desc: '쿨타임 무제한 · 반전술식[R] · 세계를 가르는 참격 & 복마어주자',
+      skills: [
+        { name: '해·팔', ico: '⚔️', cd: 0, desc: '전방 불가시 초고속 참격 난사' },
+        { name: '푸가', ico: '🔥', cd: 0, desc: '초거대 화염 화살 광역 열폭풍 폭발' },
+        { name: '복마어주자', ico: '⛩️', cd: 0, desc: '영역 전개 — 지속 무차별 참격' },
+        { name: '세계참', ico: '🌌', cd: 0, desc: '공간 자체를 두 동강 내는 직선 절단 참격' }
+      ]
+    },
+    gojo: {
+      id: 'gojo', cat: 'sword_curse', name: '고죠 사토루', title: '현대 최강 주술사',
+      aura: '#38bdf8', shirt: '#0f172a', haori: '#0f172a', hair: '#f8fafc',
+      weaponIco: '♾️', weaponName: '무하한', hasPassiveToggle: true, hasRctHeal: true,
+      desc: '무하한[Q] 공격 차단 · 반전술식[R] · 무라사키 & 무량공처',
+      skills: [
+        { name: '창(蒼)', ico: '🔵', cd: 1.8, desc: '강력한 인력으로 적과 차량을 끌어당겨 압쇄' },
+        { name: '혁(赫)', ico: '🔴', cd: 2.4, desc: '폭발적인 척력으로 전방 일대 날려버림' },
+        { name: '무라사키', ico: '🟣', cd: 5.5, desc: '모든 지형·건물·적을 소멸시키는 허식 자 구체' },
+        { name: '무량공처', ico: '🌌', cd: 9.0, desc: '영역 전개 — 범위 내 모든 적 행동 정지' }
+      ]
+    },
+    muzan: {
+      id: 'muzan', cat: 'sword_curse', name: '키부츠지 무잔', title: '혈귀의 시조',
+      aura: '#f43f5e', shirt: '#09090b', haori: '#f1f5f9', hair: '#09090b',
+      weaponIco: '🩸', weaponName: '흑혈촉수', sunWeakness: true,
+      desc: '초고속 재생 · 낮 태양 취약 · 혈귀화 & 흑혈지극',
+      skills: [
+        { name: '충격파', ico: '💥', cd: 2.8, desc: '주변 신경을 마비시키는 광역 혈귀 충격파' },
+        { name: '촉수난무', ico: '🦑', cd: 0.5, toggle: true, desc: 'ON/OFF — 사방 촉수 지속 절단' },
+        { name: '혈귀화', ico: '🩸', cd: 6.0, desc: '강력한 혈귀 동료 창조 (최대 6기)' },
+        { name: '흑혈지극', ico: '🕸️', cd: 5.0, desc: '거대 가시 촉수로 사방 관통 및 대폭발' }
+      ]
+    },
+    kokushibo: {
+      id: 'kokushibo', cat: 'sword_curse', name: '코쿠시보', title: '상현 1 · 달의 호흡',
+      aura: '#c084fc', shirt: '#18181b', haori: '#4c1d95', hair: '#0f172a',
+      weaponIco: '🌙', weaponName: '허곡신거', sunWeakness: true,
+      desc: '초고속 재생 · 장도(10m+) 토글 & 초승달 참격',
+      skills: [
+        { name: '어둠달', ico: '🌙', cd: 1.5, desc: '전방에 무수한 초승달 칼날 고속 발도' },
+        { name: '장도전개', ico: '⚔️', cd: 0.5, toggle: true, desc: 'ON/OFF — 검신 10m 이상 신장, 평타 사거리 폭증' },
+        { name: '재액달', ico: '🌕', cd: 4.5, desc: '거대 초승달 폭풍으로 도시 블록 휩쓸기' },
+        null
+      ]
+    },
+    toji: {
+      id: 'toji', cat: 'sword_curse', name: '후시구로 토우지', title: '천여주박 · 주술사 킬러',
+      aura: '#34d399', shirt: '#18181b', haori: '#18181b', hair: '#09090b',
+      weaponIco: '🔱', weaponName: '천역모', hasPassiveToggle: true,
+      desc: '무기 교체[Q](천역모 실드해제 / 석혼도 방어무시) · 압도적 신체 스펙',
+      skills: [
+        { name: '초속돌진', ico: '💨', cd: 1.4, desc: '잔상을 남기며 적을 뚫고 지나가는 즉사급 연격' },
+        { name: '만리쇄', ico: '⛓️', cd: 2.8, desc: '천역모를 넓게 휘둘러 실드 강제 해제' },
+        { name: '석혼난무', ico: '🗡️', cd: 4.0, desc: '모든 장갑·경도를 무시하는 혼 절단 폭풍' },
+        null
+      ]
+    },
+    gyomei: {
+      id: 'gyomei', cat: 'sword_curse', name: '히메지마 교메이', title: '암주 · 귀살대 최강',
+      aura: '#f59e0b', shirt: '#14532d', haori: '#14532d', hair: '#0f172a',
+      weaponIco: '⛓️', weaponName: '철구·도끼', breathRegen: true,
+      desc: '호흡 자가 회복 · 눈에 안 보이는 초고속 철구 회전(v38 상향)',
+      skills: [
+        { name: '초속철구', ico: '🌀', cd: 0.4, toggle: true, desc: 'ON/OFF — 눈에 보이지 않는 속도로 360° 회전, 탄환 분쇄 & 접근 적 갈아냄' },
+        { name: '사문암쇄', ico: '🪨', cd: 2.5, desc: '철구와 도끼를 교차 강타해 지면 대붕괴' },
+        { name: '암주연격', ico: '⚡', cd: 4.5, desc: '전방 일대를 사슬 폭풍으로 휩쓰는 궤멸 일격' },
+        null
+      ]
+    },
+    akaza: {
+      id: 'akaza', cat: 'sword_curse', name: '아카자', title: '상현 3 · 파괴살',
+      aura: '#38bdf8', shirt: '#e2e8f0', haori: '#db2777', hair: '#f472b6',
+      weaponIco: '❄️', weaponName: '파괴살', sunWeakness: true,
+      desc: '초고속 재생 · 멸식 도시블록급 이상 대파괴(v38 상향) · 청은난잔광',
+      skills: [
+        { name: '난식', ico: '👊', cd: 3.0, desc: '5초간 전방으로 투기 충격파 초고속 연사' },
+        { name: '멸식', ico: '💥', cd: 4.5, desc: '도시 블록급 이상 초거대 폭발 반경 · 건물/차량/전차 일괄 붕괴' },
+        { name: '청은난잔광', ico: '❄️', cd: 7.5, desc: '분신과 함께 사방 360° 투기 폭풍' },
+        null
+      ]
+    },
+    douma: {
+      id: 'douma', cat: 'fantasy', name: '도우마', title: '상현 2 · 분말 냉기',
+      aura: '#67e8f9', shirt: '#7f1d1d', haori: '#dc2626', hair: '#fde68a',
+      weaponIco: '🪭', weaponName: '금빛 철선', sunWeakness: true,
+      desc: '혈귀 재생 · 낮 태양 취약 · 결정의 아이 6체 소환 & 최대 오의 수련보살',
+      skills: [
+        { name: '동결구름', ico: '🌫️', cd: 2.4, desc: '얼어붙은 구름 + 넝쿨 연꽃 — 전방 광역 빙결·속박' },
+        { name: '백희·고드름', ico: '🧊', cd: 4.0, desc: '혹한의 겨울 여신 2구 냉기 브레스 + 겨울철 고드름 폭격' },
+        { name: '결정의아이', ico: '⛄', cd: 6.5, desc: '본체와 동급 혈귀술을 쓰는 얼음 분신 6체 소환' },
+        { name: '수련보살', ico: '🪷', cd: 9.5, desc: '최대 오의 무빙·수련보살 소환 — 초광역 빙결 & 거대 수도 강타' }
+      ]
+    },
+    zohakuten: {
+      id: 'zohakuten', cat: 'fantasy', name: '조하쿠텐 (한텐구)', title: '상현 4 · 증오의 화신',
+      aura: '#eab308', shirt: '#451a03', haori: '#991b1b', hair: '#0f172a',
+      weaponIco: '🥁', weaponName: '뇌고(雷鼓)', sunWeakness: true, hasHantenguForm: true,
+      desc: '체력 0 시 작고 약한 한텐구 본체 전환(18초 생존 시 재변신, 본체 HP 0 시 사망) · 석목룡',
+      skills: [
+        { name: '석목룡', ico: '🐉', cd: 3.2, desc: '거대 목재 용 소환 — 전방 적 압살' },
+        { name: '광뢰·열풍', ico: '⚡', cd: 3.6, desc: '뇌고 타격 — 사방 붉은 번개 낙뢰 & 파괴적 강풍' },
+        { name: '업수·명파', ico: '🌳', cd: 4.2, desc: '무간업수 구속 + 광압명파 초음파 & 격루자돌 고속 창격' },
+        { name: '일제사격', ico: '🌪️', cd: 8.5, desc: '석목룡들과 함께 전격·돌풍·초음파·창격 복합 포격' }
+      ]
+    },
+    levi: {
+      id: 'levi', cat: 'superhuman', name: '리바이 아커만', title: '인류 최강의 병사',
+      aura: '#10b981', shirt: '#f8fafc', haori: '#14532d', hair: '#09090b',
+      weaponIco: '⚔️', weaponName: '초경질 쌍검', hasPassiveToggle: true, hasLeviGas: true,
+      desc: '입체기동장치[Q] (가스 60초 사용, 소진 시 1분 완충) · 회전베기 · 진심 참격 · 뇌창',
+      skills: [
+        { name: '회전베기', ico: '🌀', cd: 0.5, desc: '쿨타임 0.5초 — 고속 회전하며 주변 적을 갈아버림' },
+        { name: '진심참격', ico: '⚔️', cd: 3.0, desc: '쿨타임 3초 — 순간 가속 후 급소를 베는 초고화력 일격' },
+        { name: '뇌창', ico: '🚀', cd: 1.0, desc: '쿨타임 1초 — 뇌창 발사, 착탄 지점 광역 대폭발' },
+        null
+      ]
+    }
+  };
+
+  // 무기 · 스킬 · 차량 · 의상 · 기업 4종 · 주식 · 가차
+  const WEAPONS = [
+    { id: 'knuckle', name: '강철 너클', cat: 'guard', ico: '🥊', dmg: 16, range: 62, cd: 0.28, price: 0, desc: '기본 근접 격투 무기' },
+    { id: 'baton', name: '전술 진압봉', cat: 'guard', ico: '🥢', dmg: 28, range: 74, cd: 0.30, price: 650, desc: '기절 효과가 있는 타격 무기' },
+    { id: 'katana', name: '네온 카타나', cat: 'sword', ico: '⚔️', dmg: 44, range: 96, cd: 0.26, price: 1800, desc: '넓고 빠른 검격' },
+    { id: 'pistol', name: '전술 권총', cat: 'gun', ico: '🔫', dmg: 32, range: 440, cd: 0.24, price: 1400, desc: '안정적인 원거리 사격' },
+    { id: 'rifle', name: '돌격 소총', cat: 'gun', ico: '💥', dmg: 46, range: 520, cd: 0.14, price: 4200, desc: '고속 연사 화기' },
+    { id: 'sniper', name: '대물 저격총', cat: 'gun', ico: '🎯', dmg: 155, range: 780, cd: 0.72, price: 9500, pierce: true, desc: '관통 저격 라이플' },
+    { id: 'rpg', name: '대전차 로켓', cat: 'heavy', ico: '🚀', dmg: 260, range: 620, cd: 1.05, price: 18500, blastR: 135, desc: '요새 외벽·전차 파괴 특화 중화기' }
+  ];
+
+  const SKILLS = [
+    { id: 'onetwo', name: '원투 펀치', ico: '🥊', cd: 2.2, price: 0, desc: '전방 빠른 2연타 강타' },
+    { id: 'spin_slash', name: '회전 베기', ico: '🌀', cd: 3.5, price: 900, desc: '주변 360도 광역 참격' },
+    { id: 'dash_strike', name: '돌진 일격', ico: '⚡', cd: 4.0, price: 1500, desc: '전방 고속 돌진 후 충격파' },
+    { id: 'grenade', name: '수류탄 투척', ico: '💣', cd: 5.0, price: 2600, desc: '전방 폭발 수류탄' },
+    { id: 'heal_breath', name: '응급 호흡', ico: '💚', cd: 8.0, price: 2200, desc: '체력 35% 즉시 회복' },
+    { id: 'airstrike', name: '포격 요청', ico: '🎯', cd: 12.0, price: 8500, desc: '전방 일대에 3연속 지원 포격' }
+  ];
+
+  const VEHICLES = [
+    { id: 'bike', name: '로드 자전거', ico: '🚲', speed: 340, hp: 120, fuelCap: 0, price: 420, color: '#38bdf8' },
+    { id: 'scooter', name: '전동 스쿠터', ico: '🛵', speed: 430, hp: 180, fuelCap: 80, price: 1200, color: '#facc15' },
+    { id: 'sedan', name: '도시 세단', ico: '🚗', speed: 540, hp: 420, fuelCap: 150, price: 3800, color: '#e2e8f0' },
+    { id: 'company_taxi', name: '영업용 택시', ico: '🚕', speed: 565, hp: 480, fuelCap: 180, price: 4800, color: '#facc15' },
+    { id: 'sports', name: '네온 스포츠카', ico: '🏎️', speed: 740, hp: 560, fuelCap: 200, price: 14500, color: '#ef4444' },
+    { id: 'armored', name: '장갑 SUV', ico: '🚙', speed: 590, hp: 1450, fuelCap: 260, price: 26000, color: '#334155' }
+  ];
+
+  const OUTFIT_STYLES = [
+    { id: 'street', name: '스트릿 재킷', shirt: '#38bdf8', jacket: '#1e3a8a', pants: '#1e293b', price: 0 },
+    { id: 'suit', name: '블랙 수트', shirt: '#f8fafc', jacket: '#09090b', pants: '#09090b', price: 800 },
+    { id: 'tactical', name: '전술 아머', shirt: '#475569', jacket: '#1e293b', pants: '#0f172a', price: 1600 }
+  ];
+  const HAIR_STYLES = [
+    { id: 'black', name: '흑발', color: '#0f172a', price: 0 },
+    { id: 'silver', name: '은발', color: '#e2e8f0', price: 450 },
+    { id: 'gold', name: '금발', color: '#facc15', price: 450 }
+  ];
+
+  // 복구: 4개 대기업 진급 & 고직급 암살 표적 시스템
+  const COMPANIES = [
+    { id: 'neontech', name: '네온테크 (IT)', ico: '💻', basePay: 360, risk: 0.12, desc: '안정적인 급여와 빠른 진급' },
+    { id: 'aerodef', name: '에어로방산 (군수)', ico: '🛰️', basePay: 520, risk: 0.28, desc: '고연봉 · 테러조직 암살 표적 위험 높음' },
+    { id: 'grandfin', name: '그랜드금융 (투자)', ico: '🏦', basePay: 460, risk: 0.20, desc: '높은 성과급과 보너스' },
+    { id: 'biocore', name: '메디바이오 (제약)', ico: '🧬', basePay: 410, risk: 0.16, desc: '근무 시 체력·스태미나 추가 회복' }
+  ];
+  const CORP_RANKS = ['신입사원', '대리', '과장', '차장', '부장', '상무이사', '부사장', '대표이사'];
+
+  const SECURITY_HUB_LEVELS = [
+    { lv: 1, name: '치안 초소', ico: '🛡️', cost: 2500, drones: 1, income: 220 },
+    { lv: 2, name: '방위 사령부', ico: '🛰️', cost: 6500, drones: 2, income: 520 },
+    { lv: 3, name: '네온 요새 본부', ico: '🏛️', cost: 14000, drones: 3, income: 1150 }
+  ];
+
+  const BUILD_PURPOSES = [
+    { id: 'house', name: '개인 주택', ico: '🏠', baseCost: 3500, w: 200, h: 140, floors: 2, mountainOk: false, wall: '#334155', roof: '#1e293b', neon: '#38bdf8', desc: '휴식 및 실내 가구 배치 가능' },
+    { id: 'cabin', name: '산악 통나무 산장', ico: '🏕️', baseCost: 4200, w: 190, h: 135, floors: 1, mountainOk: true, wall: '#78350f', roof: '#451a03', neon: '#4ade80', desc: '산악 지형에도 바로 건축 가능' },
+    { id: 'dojo', name: '개인 수련 도장', ico: '🥋', baseCost: 6800, w: 240, h: 165, floors: 2, mountainOk: true, wall: '#7f1d1d', roof: '#450a0a', neon: '#facc15', desc: '동료와 함께 수련 가능' },
+    { id: 'cafe', name: '수익형 카페', ico: '☕', baseCost: 8200, w: 220, h: 150, floors: 2, mountainOk: false, income: 420, wall: '#451a03', roof: '#29150b', neon: '#fb923c', desc: '매일 임대·영업 수익 발생' }
+  ];
+
+  const GACHA_ITEMS = [
+    { id: 'g_cash_s', name: '현금 다발', ico: '💵', cash: 240 },
+    { id: 'g_vit', name: '체력 비약', ico: '❤️', stat: 'vit' },
+    { id: 'g_pow', name: '힘의 비약', ico: '💪', stat: 'pow' },
+    { id: 'g_spd', name: '신속 비약', ico: '⚡', stat: 'spd' },
+    { id: 'g_tec', name: '기술 비약', ico: '🎯', stat: 'tec' },
+    { id: 'g_gold', name: '황금 골드바', ico: '🏆', cash: 3200 }
+  ];
+
+  const STOCKS_DEF = [
+    { id: 'NEON', name: '네온테크', base: 140, vol: 0.14 },
+    { id: 'AERO', name: '에어로방산', base: 260, vol: 0.18 },
+    { id: 'BIO', name: '메디바이오', base: 95, vol: 0.22 },
+    { id: 'PORT', name: '항만물류', base: 72, vol: 0.10 }
+  ];
+
+  const BUS_ROUTES = [
+    { id: '100', name: '도심 간선', color: '#38bdf8' },
+    { id: '200', name: '외곽 산업선', color: '#34d399' },
+    { id: '300', name: '산악 광역선', color: '#facc15' }
+  ];
+
+  const CITIZEN_LINES = [
+    '오늘도 네온 시티는 시끌벅적하네.',
+    '카지노에 바카라랑 사다리타기가 새로 들어왔대요! 돈 다 털리지 않게 조심해요.',
+    '북쪽 산악 능선 끝자락에 8층 최종 요새가 버티고 있대요.',
+    '지하철이랑 버스 35분 안에 갈아타면 무료 환승 되더라고요!'
+  ];
+
+  // === 게임 상태 (state) ===
+  function createInitialState() {
+    const stocks = {};
+    for (const s of STOCKS_DEF) stocks[s.id] = { price: s.base, prev: s.base, shares: 0 };
+    return {
+      version: 38,
+      activeSaveSlot: 1,
+      worldMode: 'mainland',
+      x: -290, y: -155, outX: -290, outY: -155, returnX: -290, returnY: -155,
+      facing: Math.PI / 2, walkPhase: 0, jumpZ: 0, jumpVz: 0, zoom: 1.0,
+      day: 1, timeMin: 540, weather: 'clear', weatherTimer: 75,
+      lv: 1, xp: 0, xpNeed: 100, money: 850, reputation: 0,
+      vitLv: 1, powLv: 1, spdLv: 1, tecLv: 1,
+      hp: 80, maxHp: 80, st: 85, maxSt: 85, oxy: 100, maxOxy: 100,
+      inWater: false, dashing: false, holdingAtk: false, attackMode: false,
+      atkTimer: 0, atkAnim: 0, atkSide: 1, invulnTimer: 0, hitstop: 0, shake: 0,
+      screenFlash: 0, whiteFlash: 0,
+      weaponId: 'knuckle', ownedWeapons: ['knuckle'],
+      mastery: { guard: { lv: 1, xp: 0 }, sword: { lv: 1, xp: 0 }, gun: { lv: 1, xp: 0 }, heavy: { lv: 1, xp: 0 } },
+      ownedSkills: ['onetwo'], equippedSkills: ['onetwo', null, null], skillCds: [0, 0, 0, 0],
+      ownedVehicles: [], vehicleId: null, inCar: false, carHp: 0, carMaxHp: 0, fuel: 150, maxFuel: 150, carSpeedCur: 0,
+      outfitId: 'street', hairId: 'black',
+      // 히든 11종 상태
+      hiddenUnlocked: false, hiddenChar: null, hiddenDashStage: 0,
+      gojoInfinityOn: true, gojoDomainTimer: 0, gojoDomainX: 0, gojoDomainY: 0,
+      sukunaDomainTimer: 0, sukunaDomainX: 0, sukunaDomainY: 0, sukunaDomainTick: 0,
+      yoriichi13Active: false, yoriichi13Cd: 0,
+      muzanTentacleActive: false, muzanTentacleCd: 0,
+      kokushiboLongSword: false, tojiWeapon: 'spear',
+      gyomeiSpinActive: false, gyomeiSpinAng: 0, gyomeiSpinCd: 0,
+      akazaRanshikiTimer: 0, akazaRanshikiCd: 0, akazaEndTimer: 0, akazaEndCd: 0,
+      hantenguForm: false, hantenguTimer: 0, hantenguMaxTime: 18,
+      leviGearActive: false, leviGas: 60, leviGasMax: 60, leviGasRecharging: false, leviGasRechargeTimer: 0, leviWireTimer: 0, leviWireX: 0, leviWireY: 0,
+      // 복구: 카지노 6종 상태 (바카라 · 사다리 · 블랙잭 · 하이로우 · 슬롯 · 사채)
+      casinoTab: 'baccarat',
+      bjStatus: 'idle', bjBet: 0, bjPlayer: [], bjDealer: [], bjMsg: '아래에서 베팅 후 게임을 시작하세요!',
+      hilowCard: 7, hilowPot: 0,
+      slotReels: ['🍒', '💎', '7️⃣'], slotMsg: '행운의 네온 슬롯!',
+      bacPlayer: [], bacBanker: [], bacWinner: null, bacStreak: 0, bacMsg: '플레이어 / 뱅커 / 타이 중 선택해 베팅하세요!',
+      ladderPick: 0, ladderRungs: [], ladderPath: [], ladderResult: null, ladderStreak: 0, ladderMsg: '출발선(1~4번)을 고르고 판돈을 걸어보세요!',
+      debt: 0, debtDueDay: 0, collectorSpawnCd: 35,
+      // 복구: 아파트 · 택시 · 배달 · 대중교통 환승 · 기업 진급 · 단톡방 · 현상수배
+      ownedHomes: ['safehouse'], aptFloor: 1, aptRoom: null, fortFloor: 1,
+      transitTransfer: null,
+      taxiMission: null, taxiTripsDone: 0,
+      delivery: null, deliveriesDone: 0,
+      companyId: null, companyWorkedDays: 0, companyAssassinCd: 50,
+      activeBounty: null,
+      chatLog: [
+        { sys: true, text: '네온 시티 v38 풀버전 오픈! 우상단 [🎰 카지노]에서 바카라·사다리·블랙잭을 바로 즐길 수 있습니다.' },
+        { sys: true, text: '히든 11종 통합 코드: Allwp2oedksllqpq' }
+      ],
+      notesText: '네온 시티 v38 풀버전 메모\n- 히든 11종 코드: Allwp2oedksllqpq\n- 56구역 산악 최종 요새: 북쪽 끝자락 능선 안쪽',
+      // 세계 진행 & 임시 상태
+      districtState: {}, damagedBuildings: {}, customBuildings: [],
+      islandCabins: [], islandWood: 0, islandStone: 0,
+      allies: [], demons: [], stocks, stockTickTimer: 24,
+      inside: null, interior: null, subwayTravel: null, dying: null, gameOver: false,
+      sportGame: null, buildPreview: null, worldMapOpen: false,
+      navTarget: null, activeInvasion: null, defenseState: null, defenseBestWave: 0,
+      siegeDistrictId: null, forestOrgStrength: 100, forestOrgRecoverDay: 0,
+      wantedTimer: 0, wantedLevel: 0, wantedScore: 0, policeSupportCd: 0, hotelBuff: null,
+      newsText: '', newsTimer: 0, encounterBannerText: '', encounterBannerTimer: 0,
+      multiKillCount: 0, multiKillTimer: 0, tutorialDone: false
+    };
+  }
+
+  let state = createInitialState();
+
+  // 런타임 동적 배열
+  const keys = {};
+  const joy = { active: false, id: null, dx: 0, dy: 0 };
+  let enemies = [];
+  let downedEnemies = [];
+  let citizens = [];
+  let trafficCars = [];
+  let policeUnits = [];
+  let defenseDrones = [];
+  let bullets = [];
+  let slashes = [];
+  let spaceSlashes = [];
+  let crescentFX = [];
+  let tentacleFX = [];
+  let akazaClones = [];
+  let doumaClones = [];
+  let icePillars = [];
+  let zohakutenDragons = [];
+  let purpleOrbs = [];
+  let artilleryZones = [];
+  let shockwaves = [];
+  let afterimages = [];
+  let particles = [];
+  let floats = [];
+  let debris = [];
+  let flyingCars = [];
+  let roadCraters = [];
+  let brokenTrees = [];
+  let brokenTreesMap = {};
+  let rebuildWorkers = [];
+  let islandNodes = [];
+  let villageNpcs = [];
+  let defenseTurrets = [];
+  let defenseWalls = [];
+  let defenseMines = [];
+  let arcadeGame = null;
+  let weatherDrops = Array.from({ length: 70 }, () => ({ x: Math.random() * 1400, y: Math.random() * 900, vx: rand(-20, 20), vy: rand(65, 110), sz: rand(1.8, 3.6) }));
+  // === 월드 데이터 (56구역 · 아파트 단지 · 생활/특수 건물 · 산악 능선 경계) ===
+  const DISTRICTS = [];
+  const BUILDINGS = [];
+  const TERRAINS = [];
+  const FISHING_SPOTS = [];
+  const BUS_STOPS = [];
+  const BARRICADES = [];
+  const TANKS = [];
+  const FORT_TURRETS = [];
+
+  function getRidgeRadiusAtAngle(ang) {
+    return RIDGE_INNER_R + Math.sin(ang * 7) * 260 + Math.cos(ang * 13) * 140;
+  }
+  function getRidgeWallRadiusAtAngle(ang) {
+    return RIDGE_WALL_R + Math.sin(ang * 7) * 220 + Math.cos(ang * 13) * 110;
+  }
+  function getZoneAt(x, y) {
+    const r = Math.hypot(x, y);
+    for (const z of ZONES) if (r >= z.rMin && r < z.rMax) return z;
+    return ZONES[ZONES.length - 1];
+  }
+  function isInSafeHub(x, y) {
+    return dist(x, y, -290, -155) <= SAFE_HUB_RADIUS;
+  }
+  function getMountainAltitude(x, y) {
+    const r = Math.hypot(x, y);
+    if (r < 11200) return 0;
+    const base = clamp(((r - 11200) / (WORLD_RADIUS - 11200)) * 340, 0, 340);
+    const wave = (Math.sin(x * 0.0014) * Math.cos(y * 0.0014) + 1) * 30;
+    return Math.round(clamp(base + wave, 0, 400));
+  }
+
+  // 대중교통 무료 환승 시스템 (35분 이내 버스 ↔ 지하철 무료)
+  function getTotalGameMin() {
+    return (state.day - 1) * 1440 + Math.floor(state.timeMin);
+  }
+  function payTransitFare(fare, mode) {
+    const nowMin = getTotalGameMin();
+    const tr = state.transitTransfer;
+    if (tr && tr.mode !== mode && (nowMin - tr.min) <= TRANSFER_WINDOW_MIN) {
+      state.transitTransfer = null;
+      showToast('💳 대중교통 무료 환승 적용! ($0)');
+      return true;
+    }
+    if (state.money < fare) {
+      showToast(`💸 교통비($${fare})가 부족합니다!`);
+      return false;
+    }
+    state.money -= fare;
+    state.transitTransfer = { mode, min: nowMin };
+    return true;
+  }
+
+  // 1) 중심 주거 안전구역 · 아파트 단지 · 생활/업무/특수 랜드마크
+  const CORE_BUILDINGS = [
+    { id: 'b_home', type: 'home', icon: '🏠', name: '내 아지트', x: -370, y: -275, w: 160, h: 110, floors: 2, wall: '#1e3a8a', roof: '#172554', neon: '#38bdf8' },
+    { id: 'b_hosp', type: 'hospital', icon: '🏥', name: '중앙 병원', x: -610, y: -285, w: 190, h: 125, floors: 4, wall: '#e2e8f0', roof: '#94a3b8', neon: '#ef4444', landmark: true },
+    { id: 'b_weapon', type: 'weapon_shop', icon: '🔫', name: '네온 무기상', x: -135, y: -280, w: 165, h: 110, floors: 2, wall: '#27272a', roof: '#18181b', neon: '#f97316', landmark: true },
+    { id: 'b_gym', type: 'gym', icon: '🏋️', name: '스파르타 헬스장', x: -610, y: -40, w: 175, h: 115, floors: 2, wall: '#334155', roof: '#1e293b', neon: '#38bdf8' },
+    { id: 'b_dojo', type: 'dojo', icon: '🥋', name: '무술 수련 도장', x: -375, y: 15, w: 170, h: 115, floors: 2, wall: '#7f1d1d', roof: '#450a0a', neon: '#facc15' },
+    { id: 'b_car', type: 'car_dealer', icon: '🏎️', name: '네온 모터스', x: -135, y: 15, w: 195, h: 120, floors: 2, wall: '#0f172a', roof: '#1e293b', neon: '#34d399', landmark: true },
+    { id: 'b_sub_hub', type: 'subway', icon: '🚇', name: '중앙역 (1호선)', x: -855, y: -140, w: 165, h: 105, floors: 1, wall: '#1e293b', roof: '#0f172a', neon: '#38bdf8', landmark: true },
+    { id: 'b_police', type: 'police', icon: '🚔', name: '중앙 경찰서', x: 135, y: -280, w: 185, h: 120, floors: 3, wall: '#1e3a8a', roof: '#0f172a', neon: '#60a5fa', landmark: true },
+    // 집 근처 생활 · 업무 · 택시/배달 거점
+    { id: 'b_conv', type: 'shop_food', icon: '🏪', name: '24시 편의점', x: -585, y: -440, w: 135, h: 90, floors: 1, wall: '#065f46', roof: '#064e3b', neon: '#34d399', jobPay: 220 },
+    { id: 'b_laundry', type: 'laundry', icon: '🧺', name: '코인 세탁소', x: -425, y: -440, w: 130, h: 90, floors: 1, wall: '#0369a1', roof: '#0c4a6e', neon: '#38bdf8', jobPay: 210 },
+    { id: 'b_bath', type: 'bathhouse', icon: '♨️', name: '대중 목욕탕', x: -270, y: -440, w: 145, h: 95, floors: 2, wall: '#7c2d12', roof: '#431407', neon: '#fb923c', jobPay: 250 },
+    { id: 'b_office', type: 'company', icon: '🏢', name: '네온 기업 타워', x: -95, y: -445, w: 165, h: 105, floors: 6, wall: '#1e293b', roof: '#0f172a', neon: '#60a5fa', landmark: true },
+    { id: 'b_lounge', type: 'lounge', icon: '☕', name: '커뮤니티 라운지', x: 135, y: -115, w: 160, h: 105, floors: 2, wall: '#451a03', roof: '#29150b', neon: '#facc15', jobPay: 260 },
+    { id: 'b_delivery', type: 'delivery_hub', icon: '📦', name: '배달·택시 대행소', x: 135, y: 25, w: 165, h: 100, floors: 1, wall: '#78350f', roof: '#451a03', neon: '#fbbf24', landmark: true },
+    { id: 'b_realty', type: 'realty', icon: '🔑', name: '네온 공인중개사', x: -855, y: -300, w: 155, h: 100, floors: 2, wall: '#312e81', roof: '#1e1b4b', neon: '#a78bfa' },
+    { id: 'b_meat', type: 'restaurant', icon: '🍖', name: '동네 백반·고기집', x: -855, y: 20, w: 155, h: 100, floors: 1, wall: '#7f1d1d', roof: '#450a0a', neon: '#f87171', jobPay: 240 },
+    // 복구: 아파트 단지 (층·호수 입장 · 매입 · 배달 목적지 · 벨튀)
+    { id: 'apt_101', type: 'apt_building', icon: '🏢', name: '네온 리버뷰 101동', x: -1160, y: -260, w: 210, h: 130, floors: 6, maxAptFloor: 6, wall: '#334155', roof: '#1e293b', neon: '#38bdf8', landmark: true },
+    { id: 'apt_102', type: 'apt_building', icon: '🏢', name: '네온 리버뷰 102동', x: -1160, y: -80, w: 210, h: 130, floors: 6, maxAptFloor: 6, wall: '#334155', roof: '#1e293b', neon: '#60a5fa', landmark: true },
+    // 도심 특수 시설
+    { id: 'b_casino', type: 'casino', icon: '🎰', name: '네온 그랜드 카지노', x: 520, y: -460, w: 230, h: 145, floors: 4, wall: '#4c1d95', roof: '#2e1065', neon: '#e879f9', landmark: true },
+    { id: 'b_arcade', type: 'arcade', icon: '🕹️', name: '레트로 오락실', x: 520, y: -250, w: 175, h: 115, floors: 2, wall: '#3b0764', roof: '#1e1b4b', neon: '#f472b6', landmark: true },
+    { id: 'b_port', type: 'port', icon: '🚢', name: '남부 여객선 터미널', x: -320, y: 880, w: 230, h: 130, floors: 2, wall: '#0c4a6e', roof: '#082f49', neon: '#22d3ee', landmark: true },
+    { id: 'b_airport', type: 'airport', icon: '✈️', name: '네온 국제공항 (방어전)', x: 1180, y: 860, w: 260, h: 145, floors: 3, wall: '#1e293b', roof: '#0f172a', neon: '#38bdf8', landmark: true },
+    { id: 'b_hotel', type: 'hotel', icon: '🏨', name: '스카이 럭셔리 호텔', x: 1180, y: -520, w: 220, h: 145, floors: 8, wall: '#334155', roof: '#1e293b', neon: '#fde047', landmark: true },
+    { id: 'b_sub_n', type: 'subway', icon: '🚇', name: '북부 도심역', x: -310, y: -2400, w: 170, h: 105, floors: 1, wall: '#1e293b', roof: '#0f172a', neon: '#38bdf8', landmark: true },
+    { id: 'b_sub_e', type: 'subway', icon: '🚇', name: '동부 산업역', x: 4600, y: -120, w: 170, h: 105, floors: 1, wall: '#1e293b', roof: '#0f172a', neon: '#34d399', landmark: true },
+    { id: 'b_sub_w', type: 'subway', icon: '🚇', name: '서부 항만역', x: -4600, y: -120, w: 170, h: 105, floors: 1, wall: '#1e293b', roof: '#0f172a', neon: '#facc15', landmark: true },
+    { id: 'b_sub_mt', type: 'subway', icon: '🚇', name: '산악 전초역', x: 0, y: -10200, w: 175, h: 105, floors: 1, wall: '#14532d', roof: '#052e16', neon: '#4ade80', landmark: true }
+  ];
+  BUILDINGS.push(...CORE_BUILDINGS);
+
+  TERRAINS.push(
+    { kind: 'park', name: '🌳 중앙 네온 공원', x: -1580, y: -540, w: 320, h: 240 },
+    { kind: 'lake', name: '💧 블루 라군 호수', x: -1320, y: 260, w: 380, h: 260 },
+    { kind: 'soccer', name: '⚽ 도심 풋살 경기장', x: 460, y: 380, w: 340, h: 220 },
+    { kind: 'basketball', name: '🏀 스트릿 농구 코트', x: 860, y: 380, w: 240, h: 190 },
+    { kind: 'airport_pad', name: '✈️ 국제공항 활주로', x: 1120, y: 1030, w: 540, h: 240 },
+    { kind: 'waterfront_dt', name: '🌊 도심 야경 수변공원', x: 1650, y: -1850, w: 920, h: 360 }
+  );
+
+  FISHING_SPOTS.push(
+    { name: '블루 라군 낚시터', x: -1130, y: 265 },
+    { name: '남부 부두 낚시터', x: -200, y: 1045 },
+    { name: '수변공원 낚시터', x: 2100, y: -1670 }
+  );
+
+  BUS_STOPS.push(
+    { id: 'bs_hub', routeId: '100', name: '아지트 중앙 정류장', x: -290, y: 195 },
+    { id: 'bs_casino', routeId: '100', name: '카지노 사거리', x: 620, y: -290 },
+    { id: 'bs_dt_n', routeId: '100', name: '북부 번화가', x: 180, y: -2320 },
+    { id: 'bs_ind_e', routeId: '200', name: '동부 공업단지', x: 6800, y: 220 },
+    { id: 'bs_ind_w', routeId: '200', name: '서부 물류항만', x: -6800, y: 220 },
+    { id: 'bs_mt_n', routeId: '300', name: '북부 산악 초입', x: 0, y: -10800 },
+    { id: 'bs_mt_s', routeId: '300', name: '남부 산악 전초', x: 0, y: 10600 }
+  );
+
+  // 2) 56개 구역 & 요새 생성 (외곽 10% 축소 반영)
+  (function buildDistricts56() {
+    const rings = [
+      { count: 8, r: 2150, diffBase: 1, tag: '도심' },
+      { count: 14, r: 4850, diffBase: 2, tag: '상업' },
+      { count: 16, r: 7900, diffBase: 4, tag: '공업' },
+      { count: 17, r: 11350, diffBase: 5, tag: '산악' }
+    ];
+    let num = 1;
+    for (const rg of rings) {
+      for (let i = 0; i < rg.count; i++) {
+        const ang = (i / rg.count) * Math.PI * 2 + (rg.diffBase * 0.27);
+        const fx = Math.round((Math.cos(ang) * rg.r) / 60) * 60;
+        const fy = Math.round((Math.sin(ang) * rg.r) / 60) * 60;
+        const id = `d_${num}`;
+        const diff = clamp(rg.diffBase + (i % 2), 1, 7);
+        const name = `${num}구역 · ${rg.tag} 요새`;
+        DISTRICTS.push({ id, num, name, diff, fortressX: fx, fortressY: fy, r: rg.r, isFinal: false });
+        const fw = 210, fh = 135;
+        TERRAINS.push({ kind: 'fortress_parking', districtId: id, name: `${num}구역 테러 요새`, x: fx - fw / 2 - 42, y: fy - fh / 2 - 36, w: fw + 84, h: fh + 92 });
+        BUILDINGS.push({
+          id: `fort_${id}`, type: 'fortress', districtId: id, icon: '🏰', name,
+          x: fx - fw / 2, y: fy - fh / 2, w: fw, h: fh, floors: 2 + Math.min(4, diff), maxFloors: 2 + Math.min(3, Math.floor(diff / 2)),
+          wall: '#3f1d24', roof: '#271116', neon: '#ef4444'
+        });
+        BARRICADES.push({ districtId: id, x: fx - 95, y: fy + fh / 2 + 26, w: 66, h: 16 });
+        BARRICADES.push({ districtId: id, x: fx + 29, y: fy + fh / 2 + 26, w: 66, h: 16 });
+        if (diff >= 3) {
+          TANKS.push({
+            id: `tk_${id}`, districtId: id, diff, x: fx + (i % 2 === 0 ? -155 : 155), y: fy + 68,
+            homeX: fx, homeY: fy, ang: 0, turretAng: Math.PI / 2,
+            hp: 900 + diff * 420, maxHp: 900 + diff * 420, aggro: false, destroyed: false, hitFlash: 0, cannonCd: 2.5
+          });
+        }
+        num++;
+      }
+    }
+
+    // 56구역: 북쪽 산악 능선 바로 안쪽 8층 최종 요새
+    const ffx = 0, ffy = -13550, ffw = 520, ffh = 260;
+    DISTRICTS.push({ id: FINAL_FORTRESS_ID, num: 56, name: '56구역 · 산악 최종 요새', diff: 9, fortressX: ffx, fortressY: ffy, r: 13550, isFinal: true });
+    TERRAINS.push({ kind: 'fortress_parking', districtId: FINAL_FORTRESS_ID, isFinalFortress: true, name: '🏯 56구역 · 산악 최종 요새 (8F)', x: ffx - ffw / 2 - 90, y: ffy - ffh / 2 - 80, w: ffw + 180, h: ffh + 180 });
+    BUILDINGS.push({
+      id: `fort_${FINAL_FORTRESS_ID}`, type: 'fortress', districtId: FINAL_FORTRESS_ID, isFinalFortress: true,
+      icon: '🏯', name: '산악 최종 요새 (8F)',
+      x: ffx - ffw / 2, y: ffy - ffh / 2, w: ffw, h: ffh, floors: 8, maxFloors: 8,
+      wall: '#3b0a1a', roof: '#1f060e', neon: '#facc15'
+    });
+    BARRICADES.push(
+      { districtId: FINAL_FORTRESS_ID, isHeavyWall: true, x: ffx - 260, y: ffy + 165, w: 180, h: 24 },
+      { districtId: FINAL_FORTRESS_ID, isHeavyWall: true, x: ffx + 80, y: ffy + 165, w: 180, h: 24 }
+    );
+    [[-305, -155], [305, -155], [-305, 165], [305, 165]].forEach(([ox, oy], idx) => {
+      FORT_TURRETS.push({ id: `ft_${idx}`, districtId: FINAL_FORTRESS_ID, x: ffx + ox, y: ffy + oy, ang: Math.PI / 2, hp: 3200, maxHp: 3200, destroyed: false, hitFlash: 0, atkCd: 1.2 + idx * 0.35 });
+    });
+    for (let k = 0; k < 6; k++) {
+      TANKS.push({
+        id: `tk_fin_${k}`, districtId: FINAL_FORTRESS_ID, diff: 9, x: ffx - 250 + k * 100, y: ffy + 225 + (k % 2) * 38,
+        homeX: ffx, homeY: ffy, ang: 0, turretAng: Math.PI / 2, hp: 4800, maxHp: 4800, aggro: false, destroyed: false, hitFlash: 0, cannonCd: 2.2 + k * 0.3
+      });
+    }
+  })();
+
+  function getDistrictAt(x, y) {
+    let best = DISTRICTS[0], bestD = Infinity;
+    for (const d of DISTRICTS) {
+      const dd = dist(x, y, d.fortressX, d.fortressY);
+      if (dd < bestD) { bestD = dd; best = d; }
+    }
+    return best;
+  }
+  function getAllBuildings() {
+    return state.customBuildings && state.customBuildings.length ? BUILDINGS.concat(state.customBuildings) : BUILDINGS;
+  }
+
+  // === 절차적 청크 생성기 ===
+  const chunkCache = new Map();
+  function hash2(cx, cy, s) {
+    const n = Math.sin(cx * 127.1 + cy * 311.7 + s * 74.7) * 43758.5453123;
+    return n - Math.floor(n);
+  }
+  function getChunkData(cx, cy) {
+    const key = `${cx}_${cy}`;
+    if (chunkCache.has(key)) return chunkCache.get(key);
+    if (chunkCache.size > 140) chunkCache.clear();
+    const bx0 = cx * CHUNK_SIZE, by0 = cy * CHUNK_SIZE;
+    const midX = bx0 + CHUNK_SIZE / 2, midY = by0 + CHUNK_SIZE / 2;
+    const rMid = Math.hypot(midX, midY);
+    const cz = getZoneAt(midX, midY);
+    const buildings = [], props = [];
+
+    if (rMid < WORLD_RADIUS + 400) {
+      if (cz.id === 'mountain') {
+        const isRidge = rMid >= RIDGE_INNER_R - 350;
+        const cnt = isRidge ? 12 : 8;
+        for (let i = 0; i < cnt; i++) {
+          const px = bx0 + 50 + hash2(cx, cy, i * 3 + 1) * (CHUNK_SIZE - 100);
+          const py = by0 + 50 + hash2(cx, cy, i * 3 + 2) * (CHUNK_SIZE - 100);
+          if (BUILDINGS.some(b => px > b.x - 40 && px < b.x + b.w + 40 && py > b.y - 40 && py < b.y + b.h + 40)) continue;
+          const isRock = isRidge ? (hash2(cx, cy, i * 3 + 3) < 0.62) : (hash2(cx, cy, i * 3 + 3) < 0.26);
+          props.push({ kind: isRock ? 'rock' : 'pine', x: px, y: py, scale: isRidge && isRock ? (1.45 + hash2(cx, cy, i + 40) * 1.1) : (0.85 + hash2(cx, cy, i + 40) * 0.55) });
+        }
+      } else {
+        const rw = cz.id === 'downtown' ? ROAD_W_DT : ROAD_W;
+        const pad = rw / 2 + SIDEWALK_W + 22;
+        const slots = [
+          { x: bx0 + pad, y: by0 + pad, w: 185, h: 120 },
+          { x: bx0 + CHUNK_SIZE - pad - 185, y: by0 + pad, w: 185, h: 120 },
+          { x: bx0 + pad, y: by0 + CHUNK_SIZE - pad - 125, w: 185, h: 125 },
+          { x: bx0 + CHUNK_SIZE - pad - 185, y: by0 + CHUNK_SIZE - pad - 125, w: 185, h: 125 }
+        ];
+        const shopNames = ['카페', '편의점', '분식', '오피스', '약국', '베이커리', '스튜디오', '공방', '물류창고'];
+        const neonCols = ['#38bdf8', '#f472b6', '#facc15', '#34d399', '#c084fc', '#fb923c'];
+        slots.forEach((sl, idx) => {
+          if (hash2(cx, cy, idx + 10) < 0.24) return;
+          const overlapB = BUILDINGS.some(b => sl.x < b.x + b.w + 35 && sl.x + sl.w + 35 > b.x && sl.y < b.y + b.h + 35 && sl.y + sl.h + 35 > b.y);
+          const overlapT = TERRAINS.some(t => sl.x < t.x + t.w + 18 && sl.x + sl.w + 18 > t.x && sl.y < t.y + t.h + 18 && sl.y + sl.h + 18 > t.y);
+          if (overlapB || overlapT) return;
+          const fl = cz.id === 'downtown' ? 3 + Math.floor(hash2(cx, cy, idx + 30) * 5) : 2 + Math.floor(hash2(cx, cy, idx + 30) * 3);
+          buildings.push({
+            id: `cb_${cx}_${cy}_${idx}`, decor: true,
+            x: sl.x, y: sl.y, w: sl.w, h: sl.h, floors: fl,
+            wall: cz.id === 'downtown' ? '#1e293b' : '#293548', roof: '#0f172a',
+            neon: neonCols[Math.floor(hash2(cx, cy, idx + 70) * neonCols.length)],
+            shopName: shopNames[Math.floor(hash2(cx, cy, idx + 90) * shopNames.length)]
+          });
+        });
+        props.push(
+          { kind: 'lamp', x: bx0 + pad - 12, y: by0 + pad - 12 },
+          { kind: 'lamp', x: bx0 + CHUNK_SIZE - pad + 12, y: by0 + CHUNK_SIZE - pad + 12 }
+        );
+        if (hash2(cx, cy, 99) < 0.75) props.push({ kind: 'tree', x: bx0 + CHUNK_SIZE / 2, y: by0 + pad - 8, scale: 0.95 });
+      }
+    }
+    const res = { buildings, props };
+    chunkCache.set(key, res);
+    return res;
+  }
+
+  // === 지형 · 수로 · 충돌 판정 ===
+  function isOnRoadway(x, y) {
+    if (Math.hypot(x, y) >= 11200) return false;
+    const cz = getZoneAt(x, y), rw = cz.id === 'downtown' ? ROAD_W_DT : ROAD_W;
+    const gx = Math.abs(((x % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE);
+    const gy = Math.abs(((y % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE);
+    return Math.min(gx, CHUNK_SIZE - gx) < rw / 2 || Math.min(gy, CHUNK_SIZE - gy) < rw / 2;
+  }
+  function isLakeAt(x, y) {
+    if (state.worldMode !== 'mainland' || state.inside) return false;
+    for (const t of TERRAINS) if (t.kind === 'lake' && x > t.x + 14 && x < t.x + t.w - 14 && y > t.y + 14 && y < t.y + t.h - 14) return true;
+    return false;
+  }
+  function isBuildingCollapsed(b) {
+    if (!b) return false;
+    if (b.type === 'fortress') {
+      const ds = state.districtState[b.districtId];
+      return !!(ds && ds.destroyed && (!ds.securityLv || ds.securityLv === 0));
+    }
+    const key = b.id || `${Math.round(b.x)}_${Math.round(b.y)}`;
+    return !!(state.damagedBuildings && state.damagedBuildings[key] && state.damagedBuildings[key].collapsed);
+  }
+
+  function collidesWorldBuilding(x, y, r) {
+    if (state.worldMode === 'island') {
+      if (Math.hypot(x, y) > ISLAND_R - r) return true;
+      for (const cab of state.islandCabins || []) if (x + r > cab.x && x - r < cab.x + cab.w && y + r > cab.y && y - r < cab.y + cab.h) return true;
+      return false;
+    }
+    if (state.worldMode === 'village') return Math.hypot(x, y) > VILLAGE_R - r;
+    if (state.worldMode === 'defense') return Math.abs(x) > DEFENSE_W / 2 - r || Math.abs(y) > DEFENSE_H / 2 - r;
+
+    // 외곽 험준한 산악 능선 절벽 충돌
+    const ang = Math.atan2(y, x);
+    if (Math.hypot(x, y) > getRidgeWallRadiusAtAngle(ang) - r) return true;
+
+    for (const b of getAllBuildings()) {
+      if (isBuildingCollapsed(b)) continue;
+      if (x + r > b.x && x - r < b.x + b.w && y + r > b.y && y - r < b.y + b.h) return true;
+    }
+    for (const br of BARRICADES) {
+      const bds = state.districtState[br.districtId];
+      if (bds && bds.conquered) continue;
+      if (x + r > br.x && x - r < br.x + br.w && y + r > br.y && y - r < br.y + br.h) return true;
+    }
+    const cx = Math.floor(x / CHUNK_SIZE), cy = Math.floor(y / CHUNK_SIZE);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const cd = getChunkData(cx + dx, cy + dy);
+        for (const b of cd.buildings) {
+          if (isBuildingCollapsed(b)) continue;
+          if (x + r > b.x && x - r < b.x + b.w && y + r > b.y && y - r < b.y + b.h) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function collidesEnvironment(x, y, r, isInside, isPlayer = false) {
+    if (isInside && state.interior) {
+      const it = state.interior;
+      if (x - r < 10 || x + r > it.w - 10 || y - r < 46 || y + r > it.h - 10) return true;
+      for (const f of it.furn || []) {
+        if (f.walkable) continue;
+        if (x + r > f.x && x - r < f.x + f.w && y + r > f.y && y - r < f.y + f.h) return true;
+      }
+      return false;
+    }
+    if (isPlayer && state.jumpZ > 24 && Math.hypot(x, y) < RIDGE_WALL_R - 80) return false;
+    return collidesWorldBuilding(x, y, r);
+  }
+
+  let ridgeWarnCd = 0;
+  function moveWithCollision(ent, dx, dy, r = 13) {
+    const isP = ent === state;
+    const isIn = isP ? !!state.inside : !!ent.inside;
+    const nx = ent.x + dx;
+    if (!collidesEnvironment(nx, ent.y, r, isIn, isP)) ent.x = nx;
+    const ny = ent.y + dy;
+    if (!collidesEnvironment(ent.x, ny, r, isIn, isP)) ent.y = ny;
+
+    if (isP && !isIn && state.worldMode === 'mainland') {
+      const ang = Math.atan2(ent.y, ent.x);
+      const wallR = getRidgeWallRadiusAtAngle(ang) - r - 2;
+      const curR = Math.hypot(ent.x, ent.y);
+      if (curR >= wallR - 6) {
+        if (curR > wallR) { ent.x = Math.cos(ang) * wallR; ent.y = Math.sin(ang) * wallR; }
+        const now = performance.now();
+        if (now - ridgeWarnCd > 3200) {
+          ridgeWarnCd = now;
+          showToast('⛰️ 험준한 산악 능선 절벽입니다. 더 이상 외곽으로 나갈 수 없습니다.');
+        }
+      }
+    }
+  }
+
+  function ensurePlayerNotStuck() {
+    if (state.inside) return;
+    const ang = Math.atan2(state.y, state.x), maxR = getRidgeWallRadiusAtAngle(ang) - 60;
+    if (state.worldMode === 'mainland' && Math.hypot(state.x, state.y) > maxR) {
+      state.x = Math.cos(ang) * maxR; state.y = Math.sin(ang) * maxR;
+    }
+    if (!collidesEnvironment(state.x, state.y, 13, false, false)) return;
+    for (let rad = 24; rad <= 360; rad += 24) {
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+        const tx = state.x + Math.cos(a) * rad, ty = state.y + Math.sin(a) * rad;
+        if (!collidesEnvironment(tx, ty, 13, false, false)) { state.x = tx; state.y = ty; return; }
+      }
+    }
+    state.x = -290; state.y = -155;
+  }
+  // === 유틸 · 토스트 · 스탯 · 평판 · 세이브/로드 ===
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+  }
+
+  function getActiveHiddenChar() {
+    return state.hiddenChar && HIDDEN_CHARS[state.hiddenChar] ? HIDDEN_CHARS[state.hiddenChar] : null;
+  }
+  function getCurWeapon() {
+    return WEAPONS.find(w => w.id === state.weaponId) || WEAPONS[0];
+  }
+  function getActiveVehicle() {
+    return VEHICLES.find(v => v.id === state.vehicleId) || null;
+  }
+  function getMastery(cat) {
+    if (!state.mastery[cat]) state.mastery[cat] = { lv: 1, xp: 0 };
+    return state.mastery[cat];
+  }
+  function gainWeaponMastery(cat, amt) {
+    const m = getMastery(cat);
+    m.xp += amt;
+    while (m.xp >= m.lv * 60 && m.lv < 50) {
+      m.xp -= m.lv * 60;
+      m.lv++;
+      showToast(`⚔️ ${cat.toUpperCase()} 숙련도 Lv.${m.lv} 달성!`);
+    }
+  }
+  function getActiveAllies() {
+    const res = [];
+    for (const a of state.allies || []) if (a.active) res.push(a);
+    for (const d of state.demons || []) if (d.active) res.push(d);
+    return res;
+  }
+  function getAllyPower(a) {
+    return Math.round((a.isDemon ? 85 : 34) + (a.lv || 1) * (a.isDemon ? 16 : 7) + (a.teamwork || 0) * 0.6);
+  }
+
+  function isDaySunTime() { return state.timeMin >= 390 && state.timeMin < 1110; }
+  function isNightCrimeTime() { return state.timeMin < 360 || state.timeMin >= 1200; }
+  function countConqueredDistricts() {
+    let c = 0;
+    for (const d of DISTRICTS) if (state.districtState[d.id] && state.districtState[d.id].conquered) c++;
+    return c;
+  }
+  function getPlayerCombatScore() {
+    return state.lv + state.vitLv * 2 + state.powLv * 2 + state.spdLv + state.tecLv;
+  }
+  function getPlayerTierName() {
+    const hc = getActiveHiddenChar();
+    if (hc) return state.hantenguForm ? '본체(한텐구·약화)' : hc.title;
+    const sc = getPlayerCombatScore();
+    if (sc >= 350) return '네온 레전드';
+    if (sc >= 180) return 'S급 해결사';
+    if (sc >= 95) return '베테랑 전사';
+    if (sc >= 45) return '숙련 전투원';
+    if (sc >= 20) return '동네 실력자';
+    return '일반인';
+  }
+  function getRepTier() {
+    const r = state.reputation || 0;
+    if (r >= 60) return { name: '도시 영웅', cls: 'rep-good', isHero: true, disc: 0.85 };
+    if (r >= 20) return { name: '신뢰받음', cls: 'rep-good', isHero: false, disc: 0.93 };
+    if (r <= -40) return { name: '악명 높음', cls: 'rep-bad', isHero: false, disc: 1.15 };
+    if (r <= -15) return { name: '경계 대상', cls: 'rep-bad', isHero: false, disc: 1.08 };
+    return { name: '보통', cls: 'rep-mid', isHero: false, disc: 1.0 };
+  }
+  function getRepPrice(base) { return Math.max(10, Math.round(base * getRepTier().disc)); }
+  function changeReputation(delta, reason = '') {
+    state.reputation = clamp((state.reputation || 0) + delta, -100, 100);
+    if (reason) addFloat(state.x, state.y - 48, `${delta >= 0 ? '+' : ''}${delta} 평판 (${reason})`, delta >= 0 ? '#34d399' : '#f87171', 11);
+  }
+  function getCurCompany() {
+    return COMPANIES.find(c => c.id === state.companyId) || null;
+  }
+  function getCorpRankIdx() {
+    return clamp(Math.floor((state.companyWorkedDays || 0) / 3), 0, CORP_RANKS.length - 1);
+  }
+  function getCorpRankName() {
+    return CORP_RANKS[getCorpRankIdx()];
+  }
+  function getCorporateTargetRisk() {
+    const comp = getCurCompany();
+    if (!comp) return 0;
+    const rankIdx = getCorpRankIdx();
+    if (rankIdx < 2) return 0;
+    return clamp(comp.risk + (rankIdx - 1) * 0.08, 0, 0.75);
+  }
+  function isDebtOverdue() { return state.debt > 0 && state.day >= (state.debtDueDay || 999); }
+  function applyWorkIncome(gross, label = '수입') {
+    const tax = Math.round(gross * 0.08), net = Math.max(10, gross - tax);
+    state.money += net;
+    showToast(`💵 ${label} 정산: +$${net.toLocaleString()} (세금 -$${tax})`);
+    return { net, tax };
+  }
+  function pushChatMsg(text, sys = false) {
+    if (!state.chatLog) state.chatLog = [];
+    state.chatLog.push({ sys, text });
+    if (state.chatLog.length > 24) state.chatLog.shift();
+  }
+
+  function recalcStats(fillFull = false) {
+    const hc = getActiveHiddenChar();
+    const hb = state.hotelBuff && state.hotelBuff.timer > 0 ? 1.25 : 1.0;
+    if (hc) {
+      if (hc.id === 'zohakuten' && state.hantenguForm) {
+        state.maxHp = 260;
+        state.maxSt = 180;
+      } else {
+        state.maxHp = Math.round((4800 + state.vitLv * 85 + state.lv * 18) * hb);
+        state.maxSt = Math.round((450 + state.spdLv * 12) * hb);
+      }
+    } else {
+      state.maxHp = Math.round((70 + state.lv * 10 + state.vitLv * 16) * hb);
+      state.maxSt = Math.round((80 + state.spdLv * 10 + state.lv * 2) * hb);
+    }
+    if (fillFull) { state.hp = state.maxHp; state.st = state.maxSt; }
+    else { state.hp = Math.min(state.hp, state.maxHp); state.st = Math.min(state.st, state.maxSt); }
+    state.xpNeed = Math.round(100 + state.lv * 45 + Math.pow(state.lv, 1.35) * 12);
+  }
+
+  function gainXp(amt) {
+    if (state.lv >= MAX_LEVEL) return;
+    state.xp += amt;
+    let lvUp = false;
+    while (state.xp >= state.xpNeed && state.lv < MAX_LEVEL) {
+      state.xp -= state.xpNeed;
+      state.lv++;
+      state.vitLv++; state.powLv++; state.spdLv++; state.tecLv++;
+      lvUp = true;
+      recalcStats(true);
+    }
+    if (lvUp) {
+      addFloat(state.x, state.y - 54, `🎉 LEVEL UP! Lv.${state.lv}`, '#fde047', 16);
+      spawnParts(state.x, state.y - 20, '#fde047', 16, 180, 4.5);
+    }
+  }
+
+  function tickStocks(notify = false) {
+    for (const def of STOCKS_DEF) {
+      const st = state.stocks[def.id] || { price: def.base, prev: def.base, shares: 0 };
+      st.prev = st.price;
+      const chg = (Math.random() - 0.48) * def.vol;
+      st.price = Math.max(15, Math.round(st.price * (1 + chg)));
+      state.stocks[def.id] = st;
+    }
+    if (notify) showToast('📈 주식 시세가 갱신되었습니다.');
+  }
+
+  function advanceGameDay(nextDay) {
+    state.day = nextDay;
+    let dailyIncome = 0;
+    for (const cb of state.customBuildings || []) if (cb.income) dailyIncome += cb.income;
+    for (const d of DISTRICTS) {
+      const ds = state.districtState[d.id];
+      if (ds && ds.conquered && ds.securityLv > 0) dailyIncome += SECURITY_HUB_LEVELS[ds.securityLv - 1].income;
+    }
+    if (getRepTier().isHero) dailyIncome += 500;
+    if (dailyIncome > 0) {
+      state.money += dailyIncome;
+      showToast(`🌅 ${state.day}일차! 부동산·치안·영웅 수익 +$${dailyIncome.toLocaleString()}`);
+    }
+    if (state.debt > 0) {
+      state.debt = Math.round(state.debt * 1.10);
+      if (isDebtOverdue()) {
+        state.newsText = `⚠️ 사채 연체 경고! 추심원이 도시 곳곳에서 추적 중입니다. (부채 $${state.debt.toLocaleString()})`;
+        state.newsTimer = 7;
+      }
+    }
+    if ((state.forestOrgStrength ?? 100) <= 0 && state.day >= (state.forestOrgRecoverDay || 0)) {
+      state.forestOrgStrength = 100;
+      state.newsText = '🌲 속보: 산악 숲 최강 조직이 전력을 재건했습니다!';
+      state.newsTimer = 7;
+    }
+  }
+
+  // 세이브 / 로드 (3슬롯 · 장착 스킬/차량 내구/부동산/주식/사채 누락 없이 완전 복원)
+  function getSlotKey(slot) { return `neon_city_v38full_slot_${slot}`; }
+  let lastSaveAt = 0;
+  function saveGameNow(slot = state.activeSaveSlot) {
+    try {
+      const snap = {
+        ...state,
+        inside: null, interior: null, subwayTravel: null, dying: null,
+        gameOver: false, sportGame: null, buildPreview: null, worldMapOpen: false
+      };
+      if (state.inside) { snap.x = state.outX; snap.y = state.outY; }
+      safeStore.set(getSlotKey(slot), JSON.stringify(snap));
+      lastSaveAt = performance.now();
+    } catch {}
+  }
+  function saveGame() {
+    if (performance.now() - lastSaveAt > 3500) saveGameNow();
+  }
+  function loadGame(slot = 1) {
+    state.activeSaveSlot = slot;
+    const raw = safeStore.get(getSlotKey(slot));
+    if (!raw) { recalcStats(true); return false; }
+    try {
+      const parsed = JSON.parse(raw);
+      const base = createInitialState();
+      state = {
+        ...base,
+        ...parsed,
+        stocks: { ...base.stocks, ...(parsed.stocks || {}) },
+        mastery: { ...base.mastery, ...(parsed.mastery || {}) },
+        equippedSkills: Array.isArray(parsed.equippedSkills) ? parsed.equippedSkills.slice(0, 3) : base.equippedSkills,
+        ownedHomes: Array.isArray(parsed.ownedHomes) ? parsed.ownedHomes : base.ownedHomes,
+        activeSaveSlot: slot,
+        inside: null, interior: null, subwayTravel: null, dying: null,
+        gameOver: false, sportGame: null, buildPreview: null, worldMapOpen: false
+      };
+      ensurePlayerNotStuck();
+      recalcStats(false);
+      return true;
+    } catch { return false; }
+  }
+  window.addEventListener('beforeunload', () => saveGameNow());
+
+  // === FX_CAP 준수 이펙트 & 환경 파괴/재건 ===
+  function addFloat(x, y, txt, color = '#fff', size = 12) {
+    if (floats.length > 34) floats.shift();
+    floats.push({ x, y, txt, color, size, vy: -34, life: 1.05, maxLife: 1.05 });
+  }
+  function spawnParts(x, y, color, cnt = 8, spd = 140, size = 3.5) {
+    const allow = Math.min(cnt, Math.max(0, FX_CAP.particles - particles.length));
+    for (let i = 0; i < allow; i++) {
+      const a = rand(0, Math.PI * 2), s = rand(spd * 0.3, spd);
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, color, size: rand(size * 0.65, size * 1.2), life: rand(0.22, 0.52), maxLife: 0.52 });
+    }
+  }
+  function addShockwave(x, y, maxR, color = '#38bdf8', dur = 0.32) {
+    if (shockwaves.length >= FX_CAP.shockwaves) shockwaves.shift();
+    shockwaves.push({ x, y, r: 6, maxR, color, life: dur, maxLife: dur });
+  }
+  function addAfterimage(x, y, facing, color = '#38bdf8') {
+    if (afterimages.length >= FX_CAP.afterimages) afterimages.shift();
+    afterimages.push({ x, y, z: state.jumpZ || 0, facing, color, life: 0.24, maxLife: 0.24 });
+  }
+  function spawnDebris(x, y, cnt = 5, spd = 220) {
+    const cols = ['#64748b', '#475569', '#78716c', '#334155', '#92400e'];
+    for (let i = 0; i < cnt; i++) {
+      if (debris.length >= FX_CAP.debris) debris.shift();
+      const a = rand(0, Math.PI * 2), s = rand(spd * 0.35, spd);
+      debris.push({ x, y, z: rand(6, 22), vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: rand(140, 340), rot: rand(0, 6), vrot: rand(-9, 9), w: rand(6, 13), h: rand(5, 11), color: pick(cols), life: rand(1.4, 2.6) });
+    }
+  }
+  function createRoadCrater(x, y, r = 42, isSinkhole = false) {
+    if (state.inside || state.worldMode !== 'mainland') return;
+    if (roadCraters.some(c => dist(c.x, c.y, x, y) < r * 0.7)) return;
+    if (roadCraters.length > 24) roadCraters.shift();
+    const key = `cr_${Math.round(x)}_${Math.round(y)}`;
+    const dur = isSinkhole ? 46 : 32;
+    roadCraters.push({ key, x, y, r, isSinkhole, timer: dur, maxTimer: dur });
+    if (rebuildWorkers.length < 16) {
+      rebuildWorkers.push({ targetKey: key, x: x + rand(-70, 70), y: y + rand(-70, 70), workAnim: 0 });
+    }
+  }
+  function destroyNearbyTrees(x, y, rad) {
+    if (state.inside || state.worldMode !== 'mainland') return;
+    const cx = Math.floor(x / CHUNK_SIZE), cy = Math.floor(y / CHUNK_SIZE);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const cd = getChunkData(cx + dx, cy + dy);
+        for (const p of cd.props) {
+          if (p.kind !== 'tree' && p.kind !== 'pine') continue;
+          if (dist(x, y, p.x, p.y) > rad) continue;
+          const k = `${Math.round(p.x)}_${Math.round(p.y)}`;
+          if (brokenTreesMap[k]) continue;
+          brokenTreesMap[k] = true;
+          if (brokenTrees.length > 36) { const old = brokenTrees.shift(); delete brokenTreesMap[old.key]; }
+          brokenTrees.push({ key: k, x: p.x, y: p.y, timer: 36 });
+        }
+      }
+    }
+  }
+  function launchNearbyVehicles(x, y, rad, force = 520) {
+    if (state.inside || state.worldMode !== 'mainland') return;
+    const rem = [];
+    for (const tc of trafficCars) {
+      if (dist(x, y, tc.x, tc.y) <= rad) {
+        if (flyingCars.length >= FX_CAP.flyingCars) flyingCars.shift();
+        const ang = Math.atan2(tc.y - y, tc.x - x);
+        flyingCars.push({ x: tc.x, y: tc.y, z: 12, vx: Math.cos(ang) * force, vy: Math.sin(ang) * force, vz: rand(260, 420), rot: tc.ang, vrot: rand(-7, 7), color: tc.color, life: 2.0 });
+      } else rem.push(tc);
+    }
+    trafficCars = rem;
+  }
+
+  function damageBuildingKey(b, dmg) {
+    if (!b || b.type === 'home' || b.type === 'apt_building' || isBuildingCollapsed(b)) return;
+    const key = b.id || `${Math.round(b.x)}_${Math.round(b.y)}`;
+    if (!state.damagedBuildings) state.damagedBuildings = {};
+    if (!state.damagedBuildings[key]) state.damagedBuildings[key] = { dmg: 0, max: (b.floors || 2) * 320, collapsed: false, rebuildTimer: 0 };
+    const rec = state.damagedBuildings[key];
+    rec.dmg += dmg;
+    if (rec.dmg >= rec.max && !rec.collapsed) {
+      rec.collapsed = true;
+      rec.rebuildTimer = 50;
+      spawnDebris(b.x + b.w / 2, b.y + b.h / 2, 10, 280);
+      addShockwave(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h) * 0.7, '#f97316', 0.45);
+      if (rebuildWorkers.length < 16) rebuildWorkers.push({ targetKey: key, x: b.x + b.w / 2, y: b.y + b.h + 18, workAnim: 0 });
+    }
+  }
+
+  function checkFortressExteriorAttack(x, y, rad, dmg, canDestroyCiv = false, isHeavy = false, allowCiv = false, maxCivHits = 4) {
+    if (state.inside || state.worldMode !== 'mainland') return;
+    let civHits = 0;
+    for (const b of getAllBuildings()) {
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      if (dist(x, y, cx, cy) > rad + Math.max(b.w, b.h) * 0.52) continue;
+      if (b.type === 'fortress') {
+        const ds = state.districtState[b.districtId] || (state.districtState[b.districtId] = { conquered: false, structHp: 0, maxStructHp: 0 });
+        if (ds.conquered || ds.destroyed) continue;
+        if (!ds.maxStructHp) { ds.maxStructHp = b.isFinalFortress ? 18000 : (2200 + (b.floors || 3) * 800); ds.structHp = ds.maxStructHp; }
+        ds.structHp = Math.max(0, ds.structHp - dmg);
+        state.siegeDistrictId = b.districtId;
+        spawnParts(cx, cy, '#fb923c', 6, 170, 4);
+        if (ds.structHp <= 0) {
+          ds.destroyed = true;
+          addShockwave(cx, cy, 240, '#f97316', 0.55);
+          spawnDebris(cx, cy, 14, 340);
+          state.shake = Math.max(state.shake, 18);
+          showToast(`💥 [${b.name}] 외벽 붕괴! 분노한 요새 사령관이 출격합니다!`);
+          spawnExoBoss(cx, b.y + b.h + 45, b.districtId, false, true, !!b.isFinalFortress);
+        }
+      } else if (canDestroyCiv && (isHeavy || allowCiv) && civHits < maxCivHits) {
+        damageBuildingKey(b, dmg);
+        civHits++;
+      }
+    }
+    if (canDestroyCiv && (isHeavy || allowCiv) && civHits < maxCivHits) {
+      const c0 = Math.floor(x / CHUNK_SIZE), r0 = Math.floor(y / CHUNK_SIZE);
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const cd = getChunkData(c0 + dx, r0 + dy);
+          for (const b of cd.buildings) {
+            if (civHits >= maxCivHits) break;
+            if (dist(x, y, b.x + b.w / 2, b.y + b.h / 2) <= rad + Math.max(b.w, b.h) * 0.5) {
+              damageBuildingKey(b, dmg);
+              civHits++;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function damageFortTurret(ft, dmg) {
+    if (ft.destroyed) return;
+    ft.hp -= dmg; ft.hitFlash = 0.14;
+    addFloat(ft.x, ft.y - 26, `-${Math.round(dmg)}`, '#fda4af', 12);
+    if (ft.hp <= 0) {
+      ft.destroyed = true;
+      addShockwave(ft.x, ft.y, 110, '#f43f5e', 0.4);
+      spawnParts(ft.x, ft.y, '#f97316', 14, 220, 4.5);
+      state.money += 850; gainXp(160);
+      showToast('💥 최종 요새 자동 레이저 포탑 격파! +$850');
+    }
+  }
+
+  function damageTank(tk, dmg, cat = 'gun') {
+    if (tk.destroyed) return;
+    const mult = (cat === 'heavy' || state.hiddenChar) ? 1.0 : 0.42;
+    const real = Math.max(4, Math.round(dmg * mult));
+    tk.hp -= real; tk.hitFlash = 0.14; tk.aggro = true;
+    addFloat(tk.x, tk.y - 34, `-${real}`, '#fb923c', 12);
+    if (tk.hp <= 0) {
+      tk.destroyed = true;
+      addShockwave(tk.x, tk.y, 150, '#f97316', 0.45);
+      spawnDebris(tk.x, tk.y, 10, 290);
+      state.money += 950 + (tk.diff || 1) * 180;
+      gainXp(220 + (tk.diff || 1) * 45);
+      showToast('💥 장갑 전차 격파!');
+    }
+  }
+
+  function syncSecurityDrones() {
+    defenseDrones = [];
+    for (const d of DISTRICTS) {
+      const ds = state.districtState[d.id];
+      if (!ds || !ds.conquered || !ds.securityLv) continue;
+      const cnt = SECURITY_HUB_LEVELS[ds.securityLv - 1].drones;
+      for (let i = 0; i < cnt; i++) {
+        defenseDrones.push({ cx: d.fortressX, cy: d.fortressY, x: d.fortressX, y: d.fortressY, angle: (i / cnt) * Math.PI * 2, orbitR: 135 + i * 28, atkCd: 0.4, laserTimer: 0, tx: 0, ty: 0 });
+      }
+    }
+  }
+  function getNearbyPoliceHub(x, y) {
+    return BUILDINGS.find(b => b.type === 'police' && dist(x, y, b.x + b.w / 2, b.y + b.h / 2) < 950) || null;
+  }
+
+  // === NPC · 적 · 보스 · 현상수배 · 암살조 · 추심원 스포너 ===
+  let nextEntId = 1;
+  function spawnTerrorist(x, y, tier = 'grunt', inside = false, aggro = false, faction = 'terror', isForestOrg = false, bonusDiff = 0, isDefenseMob = false) {
+    const d = getDistrictAt(x, y);
+    const diff = (d ? d.diff : 1) + bonusDiff + (isForestOrg ? 4 : 0);
+    const isBoss = tier === 'boss', isElite = tier === 'elite';
+    const roleRoll = Math.random();
+    const roleTag = isBoss ? null : (roleRoll < 0.16 ? 'sniper' : (roleRoll < 0.30 ? 'shield' : null));
+    const maxHp = Math.round((isBoss ? 680 : (isElite ? 220 : 105)) * (1 + diff * 0.38));
+    const dmg = Math.round((isBoss ? 34 : (isElite ? 18 : 11)) * (1 + diff * 0.22));
+    const hasGun = roleTag !== 'shield' && (faction !== 'bandit' || isElite || isBoss);
+    const e = {
+      id: nextEntId++, x, y, inside, aggro, faction, tier, roleTag, isForestOrg, isDefenseMob,
+      hp: maxHp, maxHp, dmg, spd: roleTag === 'shield' ? 92 : (isElite ? 132 : 112),
+      facing: rand(0, Math.PI * 2), walkPhase: 0, kbX: 0, kbY: 0, stun: 0, hitFlash: 0,
+      atkCd: rand(0.6, 1.4), patrolTimer: rand(1.5, 4), patrolAngle: rand(0, Math.PI * 2),
+      hasGun, shirt: faction === 'police_wanted' ? '#1d4ed8' : (faction === 'bandit' ? '#7e22ce' : (faction === 'collector' ? '#18181b' : (isForestOrg ? '#7f1d1d' : '#4b5563'))),
+      jacket: faction === 'police_wanted' ? '#1e3a8a' : (faction === 'bandit' ? '#3b0764' : (faction === 'collector' ? '#991b1b' : (isForestOrg ? '#29150b' : '#2f3b2a'))),
+      hair: '#09090b', shades: isElite || isBoss || faction === 'collector',
+      speech: '', speechTimer: 0, shieldTimer: 0, districtId: d ? d.id : null
+    };
+    enemies.push(e);
+    return e;
+  }
+
+  function spawnExoBoss(x, y, districtId = null, isDefenseMob = false, isEnraged = false, isFinalBoss = false) {
+    const d = districtId ? DISTRICTS.find(z => z.id === districtId) : getDistrictAt(x, y);
+    const diff = isFinalBoss ? 10 : (d ? d.diff : 3);
+    const maxHp = Math.round((isFinalBoss ? 42000 : (isEnraged ? 5200 : 3400)) * (1 + diff * 0.35));
+    const e = {
+      id: nextEntId++, x, y, inside: !!state.inside, aggro: true, faction: 'terror', tier: 'boss',
+      isExoBoss: true, isFinalBoss, isEnraged, isDefenseMob, districtId,
+      bossName: isFinalBoss ? '🏯 최종 요새 총사령관 (MK-Ω)' : (isEnraged ? '🔥 분노한 요새 사령관' : '🤖 첨단 슈트 요새 보스'),
+      hp: maxHp, maxHp, dmg: Math.round((isFinalBoss ? 115 : 42) * (1 + diff * 0.2)), spd: isFinalBoss ? 155 : 132,
+      facing: Math.PI / 2, walkPhase: 0, kbX: 0, kbY: 0, stun: 0, hitFlash: 0,
+      atkCd: 1.0, patternCd: 2.2, shieldTimer: 0, hasGun: true,
+      shirt: '#450a0a', jacket: '#1e1b4b', hair: '#09090b', shades: true,
+      speech: isFinalBoss ? '최종 요새에 침입하다니, 전원 섬멸하라!' : '요새 침입자 확인! 제거 개시!', speechTimer: 3.0,
+      banterDone: false
+    };
+    enemies.push(e);
+    return e;
+  }
+
+  function spawnBountyTarget() {
+    if (state.activeBounty) return showToast('🎯 이미 진행 중인 현상수배 목표가 있습니다!');
+    const d = pick(DISTRICTS.slice(0, 20));
+    const bx = d.fortressX + rand(-220, 220), by = d.fortressY + 190;
+    const reward = 1200 + d.diff * 450;
+    const e = spawnTerrorist(bx, by, 'boss', false, true, 'bandit', false, d.diff + 1);
+    e.isBounty = true;
+    e.bossName = `🎯 현상수배범 (${d.num}구역)`;
+    state.activeBounty = { id: e.id, name: e.bossName, x: bx, y: by, reward };
+    state.navTarget = { name: e.bossName, x: bx, y: by };
+    pushChatMsg(`🎯 현상수배 수락: [${e.bossName}] 현상금 $${reward.toLocaleString()}`, true);
+    showToast(`🎯 현상수배 목표 위치가 내비게이션에 표시되었습니다!`);
+  }
+
+  function spawnDebtCollector() {
+    if (state.inside || state.worldMode !== 'mainland' || isInSafeHub(state.x, state.y)) return;
+    const a = rand(0, Math.PI * 2);
+    const e = spawnTerrorist(state.x + Math.cos(a) * 380, state.y + Math.sin(a) * 380, 'elite', false, true, 'collector', false, 2);
+    e.speech = '사채 연체금 내놔라!!'; e.speechTimer = 3.2;
+    state.encounterBannerText = '⚠️ 사채 추심원이 들이닥쳤습니다!';
+    state.encounterBannerTimer = 4.0;
+  }
+
+  function spawnCorpAssassin() {
+    if (state.inside || state.worldMode !== 'mainland' || isInSafeHub(state.x, state.y)) return;
+    const a = rand(0, Math.PI * 2);
+    const e = spawnTerrorist(state.x + Math.cos(a) * 410, state.y + Math.sin(a) * 410, 'elite', false, true, 'terror', false, 3);
+    e.speech = `기업 고위 간부(${getCorpRankName()}) 암살 지령 수행!`; e.speechTimer = 3.4;
+    state.encounterBannerText = '🎯 테러조직 암살조가 당신을 표적으로 습격했습니다!';
+    state.encounterBannerTimer = 4.2;
+  }
+
+  function triggerEnemyAggro(e) {
+    if (e.aggro) return;
+    e.aggro = true;
+    e.speech = e.faction === 'bandit' ? '덤벼라!!' : '교전 개시!! 사격하라!!';
+    e.speechTimer = 2.0;
+    for (const o of enemies) if (!o.aggro && o.inside === e.inside && dist(e.x, e.y, o.x, o.y) < 260) o.aggro = true;
+  }
+
+  function fireEnemyShotAt(e, tx, ty, dmgMult = 1.0, spread = 0.08, isPlasma = false) {
+    const ang = Math.atan2(ty - 12 - (e.y - 12), tx - e.x) + rand(-spread, spread);
+    const spd = isPlasma ? 1450 : 1850;
+    bullets.push({
+      x: e.x + Math.cos(ang) * 16, y: e.y - 12 + Math.sin(ang) * 16, px: e.x, py: e.y - 12,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, fromPlayer: false,
+      dmg: Math.round(e.dmg * dmgMult), kind: isPlasma ? 'plasma' : 'gun', life: 0.55, inside: !!e.inside
+    });
+  }
+
+  function tryTriggerHiddenBossBanter(e, dP) {
+    if (e.banterDone || dP > 440) return;
+    const hc = getActiveHiddenChar();
+    if (!hc) return;
+    e.banterDone = true;
+    const lines = {
+      yoriichi: '기이한 검기... 방어막이 뚫린다!',
+      sukuna: '저주의 왕?! 전 병력 총공격!!',
+      gojo: '탄환이 전부 멈추고 있어... 무하한인가!',
+      douma: '주변 공기가 얼어붙고 있다!!',
+      zohakuten: '나무 용과 번개가 동시에 몰려온다!!',
+      levi: '입체기동 속도가 레이더에 안 잡힌다!!'
+    };
+    e.speech = lines[hc.id] || '압도적인 위압감... 전력으로 막아라!';
+    e.speechTimer = 3.2;
+  }
+
+  function getContextualCitizenLine() {
+    const hc = getActiveHiddenChar();
+    if (hc && Math.random() < 0.32) return `와, ${hc.name} 님이 지나가신다!`;
+    return pick(CITIZEN_LINES);
+  }
+
+  function damageCitizen(c, ang, byPlayer = false) {
+    if (c.downed) return;
+    c.downed = true; c.downTimer = 14;
+    spawnParts(c.x, c.y - 12, '#ef4444', 6, 110, 3.2);
+    if (byPlayer) {
+      changeReputation(-6, '시민 피해');
+      state.wantedScore = (state.wantedScore || 0) + 25;
+      state.wantedLevel = clamp(Math.ceil(state.wantedScore / 30), 1, 5);
+      state.wantedTimer = Math.max(state.wantedTimer, 35);
+      if (enemies.filter(e => e.faction === 'police_wanted').length < state.wantedLevel * 2) {
+        const a = rand(0, Math.PI * 2);
+        spawnTerrorist(state.x + Math.cos(a) * 420, state.y + Math.sin(a) * 420, state.wantedLevel >= 4 ? 'elite' : 'grunt', false, true, 'police_wanted');
+      }
+    }
+  }
+
+  let npcTickCd = 0;
+  function ensureNPCs() {
+    if (state.inside || state.worldMode !== 'mainland') return;
+    npcTickCd--;
+    if (npcTickCd > 0) return;
+    npcTickCd = 18;
+
+    const px = state.x, py = state.y;
+    citizens = citizens.filter(c => dist(px, py, c.x, c.y) < 1250 && (!c.downed || c.downTimer > 0));
+    trafficCars = trafficCars.filter(tc => dist(px, py, tc.x, tc.y) < 1350);
+    enemies = enemies.filter(e => e.inside || e.isExoBoss || e.isBounty || dist(px, py, e.x, e.y) < 1450);
+
+    const curZ = getZoneAt(px, py);
+    const inSafe = isInSafeHub(px, py);
+
+    if (curZ.id !== 'mountain' && citizens.length < 11) {
+      const a = rand(0, Math.PI * 2), r = rand(260, 720);
+      const sx = px + Math.cos(a) * r, sy = py + Math.sin(a) * r;
+      if (!collidesWorldBuilding(sx, sy, 14) && !isOnRoadway(sx, sy)) {
+        citizens.push({
+          id: nextEntId++, x: sx, y: sy, facing: rand(0, 6.28), walkPhase: 0, spd: rand(56, 84),
+          shirt: pick(['#38bdf8', '#f472b6', '#facc15', '#34d399', '#e2e8f0']),
+          jacket: pick(['#1e293b', '#334155', '#475569', '#1e3a8a']), pants: '#0f172a',
+          hair: pick(['#0f172a', '#451a03', '#78350f', '#cbd5e1']),
+          moveTimer: rand(1.5, 4), standing: false, speech: '', speechTimer: 0,
+          scoutable: Math.random() < 0.14, downed: false, downTimer: 0
+        });
+      }
+    }
+
+    if (curZ.id !== 'mountain' && trafficCars.length < 7) {
+      const gx = Math.round(px / CHUNK_SIZE) * CHUNK_SIZE + pick([-CHUNK_SIZE, 0, CHUNK_SIZE]);
+      const gy = Math.round(py / CHUNK_SIZE) * CHUNK_SIZE + pick([-CHUNK_SIZE, 0, CHUNK_SIZE]);
+      const horiz = Math.random() < 0.5;
+      const sx = horiz ? px + pick([-620, 620]) : gx + 22;
+      const sy = horiz ? gy + 22 : py + pick([-620, 620]);
+      if (isOnRoadway(sx, sy) && !collidesWorldBuilding(sx, sy, 26) && dist(px, py, sx, sy) > 300) {
+        const isBus = Math.random() < 0.22;
+        const route = isBus ? pick(BUS_ROUTES) : null;
+        trafficCars.push({
+          id: nextEntId++, x: sx, y: sy, ang: horiz ? (sx < px ? 0 : Math.PI) : (sy < py ? Math.PI / 2 : -Math.PI / 2),
+          baseSpd: isBus ? 165 : rand(195, 270), color: isBus ? route.color : pick(['#cbd5e1', '#38bdf8', '#f87171', '#facc15', '#94a3b8']),
+          isBus, route
+        });
+      }
+    }
+
+    if (!inSafe) {
+      const curD = getDistrictAt(px, py);
+      const ds = state.districtState[curD.id];
+      const conquered = ds && ds.conquered;
+      const forestActive = curZ.id === 'mountain' && (state.forestOrgStrength ?? 100) > 0;
+      if ((!conquered || forestActive) && enemies.filter(e => !e.inside).length < 9) {
+        const a = rand(0, Math.PI * 2), r = rand(360, 760);
+        const sx = px + Math.cos(a) * r, sy = py + Math.sin(a) * r;
+        if (!isInSafeHub(sx, sy) && !collidesWorldBuilding(sx, sy, 15)) {
+          const tier = Math.random() < 0.14 ? 'boss' : (Math.random() < 0.42 ? 'elite' : 'grunt');
+          spawnTerrorist(sx, sy, tier, false, false, 'terror', forestActive);
+        }
+      }
+    }
+  }
+  // === 전투 · 데미지 · 폭발 · 히든 11종 스킬 & 패시브 ===
+  function getAimAngle() {
+    let best = null, bestD = 520;
+    for (const e of enemies) {
+      if (e.inside !== !!state.inside || e.hp <= 0) continue;
+      const d = dist(state.x, state.y, e.x, e.y);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    return best ? Math.atan2(best.y - state.y, best.x - state.x) : state.facing;
+  }
+
+  function handleEnemyKill(e) {
+    state.multiKillCount = (state.multiKillCount || 0) + 1;
+    state.multiKillTimer = 3.2;
+
+    const rwMoney = Math.round((e.isFinalBoss ? 45000 : (e.isExoBoss ? 6500 : (e.tier === 'boss' ? 850 : (e.tier === 'elite' ? 240 : 95)))) * (1 + (e.isForestOrg ? 0.5 : 0)));
+    const rwXp = e.isFinalBoss ? 12000 : (e.isExoBoss ? 1800 : (e.tier === 'boss' ? 320 : (e.tier === 'elite' ? 110 : 45)));
+    state.money += rwMoney;
+    gainXp(rwXp);
+    addFloat(e.x, e.y - 38, `+$${rwMoney.toLocaleString()}`, '#fde047', 12);
+
+    if (e.isForestOrg) {
+      state.forestOrgStrength = Math.max(0, (state.forestOrgStrength ?? 100) - (e.tier === 'boss' ? 18 : 6));
+      if (state.forestOrgStrength === 0 && (state.forestOrgRecoverDay || 0) <= state.day) {
+        state.forestOrgRecoverDay = state.day + 4;
+        showToast('🌲 산악 숲 최강 조직이 초토화되었습니다! (4일간 잠잠)');
+      }
+    }
+
+    if (e.isBounty && state.activeBounty) {
+      state.money += state.activeBounty.reward;
+      changeReputation(8, '현상수배 처치');
+      pushChatMsg(`🏆 현상수배 목표 [${state.activeBounty.name}] 처치 완료! +$${state.activeBounty.reward.toLocaleString()}`, true);
+      showToast(`🎯 현상수배 목표 처치! 현상금 +$${state.activeBounty.reward.toLocaleString()}`);
+      state.activeBounty = null;
+      if (state.navTarget && state.navTarget.name && state.navTarget.name.includes('현상수배')) state.navTarget = null;
+    }
+
+    if (state.activeInvasion) {
+      state.activeInvasion.enemiesLeft = Math.max(0, state.activeInvasion.enemiesLeft - 1);
+      if (state.activeInvasion.enemiesLeft === 0) finishInvasion(true);
+    }
+
+    if (state.worldMode === 'defense' && state.defenseState && e.isDefenseMob) {
+      state.defenseState.points += e.isExoBoss ? 160 : (e.tier === 'boss' ? 55 : 18);
+    }
+
+    if (e.isExoBoss && e.districtId) {
+      const ds = state.districtState[e.districtId] || (state.districtState[e.districtId] = {});
+      if (!ds.conquered) {
+        ds.conquered = true;
+        const dObj = DISTRICTS.find(d => d.id === e.districtId);
+        const bonus = e.isFinalBoss ? 100000 : 3500;
+        state.money += bonus;
+        changeReputation(e.isFinalBoss ? 35 : 12, '구역 해방');
+        state.newsText = `🏆 속보: [${dObj ? dObj.name : '구역'}] 요새가 완전 해방되었습니다! (${countConqueredDistricts()}/56)`;
+        state.newsTimer = 7;
+        showToast(`🏆 [${dObj ? dObj.name : '구역'}] 완전 해방! 보너스 +$${bonus.toLocaleString()}`);
+        saveGameNow();
+      }
+    }
+
+    if (downedEnemies.length > 26) downedEnemies.shift();
+    downedEnemies.push({
+      x: e.x, y: e.y, inside: e.inside,
+      vx: Math.cos(e.facing + Math.PI) * 90, vy: Math.sin(e.facing + Math.PI) * 90, life: 5.0
+    });
+  }
+
+  function damageEnemy(e, rawDmg, kb = 120, ang = 0, stun = 0, opts = {}) {
+    if (!e || e.hp <= 0) return;
+    if (e.shieldTimer > 0 && !opts.ignoreHardness && !opts.breakShield) {
+      addFloat(e.x, e.y - 34, '🛡️ 실드 방어', '#c084fc', 11);
+      return;
+    }
+    if (opts.breakShield && e.shieldTimer > 0) {
+      e.shieldTimer = 0;
+      addFloat(e.x, e.y - 38, '🔱 실드 강제 해제!', '#34d399', 12);
+    }
+    if (e.roleTag === 'shield' && !opts.ignoreHardness) rawDmg = Math.round(rawDmg * 0.45);
+
+    const dmg = Math.max(1, Math.round(rawDmg));
+    e.hp -= dmg;
+    e.hitFlash = 0.14;
+    if (!e.aggro) triggerEnemyAggro(e);
+    if (stun > 0) e.stun = Math.max(e.stun, e.isExoBoss ? stun * 0.35 : stun);
+    const kbMult = e.isExoBoss ? 0.18 : 1.0;
+    e.kbX += Math.cos(ang) * kb * kbMult;
+    e.kbY += Math.sin(ang) * kb * kbMult;
+
+    if (!opts.noHitstop && !state.hiddenChar) state.hitstop = 0.025;
+    addFloat(e.x + rand(-10, 10), e.y - 30, `-${dmg}`, opts.crit ? '#fde047' : '#f87171', opts.crit ? 14 : 11);
+    spawnParts(e.x, e.y - 14, opts.color || '#ef4444', 5, 130, 3.2);
+
+    if (e.hp <= 0) {
+      e.hp = 0;
+      handleEnemyKill(e);
+    }
+  }
+
+  function triggerExplosion(x, y, rad, dmg, inside = false, hurtPlayer = false, opts = {}) {
+    const col = opts.color || '#f97316';
+    addShockwave(x, y, rad, col, 0.36);
+    spawnParts(x, y, col, 15, 240, 4.8);
+    spawnParts(x, y, '#fde047', 9, 190, 3.6);
+    state.shake = Math.max(state.shake, clamp(rad / 14, 7, 24));
+
+    if (!inside && state.worldMode === 'mainland') {
+      spawnDebris(x, y, opts.maxDebris || 8, 300);
+      if (opts.envDestroy) {
+        createRoadCrater(x, y, clamp(rad * 0.45, 36, 95), rad >= 260);
+        destroyNearbyTrees(x, y, rad * 0.9);
+        launchNearbyVehicles(x, y, rad * 1.15, 620);
+        checkFortressExteriorAttack(x, y, rad, dmg, true, true, true, opts.maxCivHits || 5);
+      } else {
+        checkFortressExteriorAttack(x, y, rad, dmg, false);
+      }
+      for (const ft of FORT_TURRETS) if (!ft.destroyed && dist(x, y, ft.x, ft.y) <= rad + 24) damageFortTurret(ft, dmg);
+      for (const tk of TANKS) if (!tk.destroyed && dist(x, y, tk.x, tk.y) <= rad + 36) damageTank(tk, dmg, 'heavy');
+      if (state.attackMode && state.hiddenChar !== 'yoriichi' && state.hiddenChar !== 'gyomei') {
+        for (const c of citizens) if (!c.downed && dist(x, y, c.x, c.y) <= rad) damageCitizen(c, Math.atan2(c.y - y, c.x - x), !hurtPlayer);
+      }
+    }
+    for (const e of enemies) {
+      if (e.inside === inside && e.hp > 0 && dist(x, y, e.x, e.y) <= rad) {
+        damageEnemy(e, dmg, 260, Math.atan2(e.y - y, e.x - x), 0.4, { ignoreHardness: true, noHitstop: true });
+      }
+    }
+    if (hurtPlayer && inside === !!state.inside && dist(x, y, state.x, state.y) <= rad && state.invulnTimer <= 0) {
+      applyPlayerDamage(Math.round(dmg * 0.55));
+    }
+  }
+
+  function addSlashFX(x, y, ang, r, wide, color, thick = 9, dur = 0.18) {
+    if (slashes.length >= FX_CAP.slashes) slashes.shift();
+    slashes.push({ x, y, ang, r, wide, color, thick, life: dur, maxLife: dur });
+  }
+  function addCrescentFX(x, y, ang, r, color = '#c084fc', dur = 0.24) {
+    if (crescentFX.length >= FX_CAP.crescent) crescentFX.shift();
+    crescentFX.push({ x, y, ang, r, color, life: dur, maxLife: dur });
+  }
+  function addSpaceSlash(x1, y1, x2, y2, width = 10, color = '#ef4444', dur = 0.18) {
+    if (spaceSlashes.length >= FX_CAP.spaceSlashes) spaceSlashes.shift();
+    spaceSlashes.push({ x1, y1, x2, y2, width, color, life: dur, maxLife: dur });
+  }
+
+  // === 기본 공격 (히든 11종 전용 평타 포함) ===
+  function performAttack() {
+    if (state.atkTimer > 0 || state.dying || state.gameOver || state.inCar) return;
+    const hc = getActiveHiddenChar();
+    const aim = getAimAngle();
+    state.facing = aim;
+    state.atkSide *= -1;
+    const sy = state.y - 14 - state.jumpZ;
+    const baseH = Math.round(520 + state.powLv * 22 + state.lv * 4.5);
+
+    if (hc) {
+      if (hc.id === 'zohakuten' && state.hantenguForm) {
+        state.atkTimer = 0.28; state.atkAnim = 0.18;
+        addSlashFX(state.x + Math.cos(aim) * 24, sy + Math.sin(aim) * 24, aim, 48, 1.5, '#a855f7', 5, 0.14);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 68) damageEnemy(e, 65, 90, aim, 0.1);
+        return;
+      }
+
+      state.atkTimer = 0.17;
+      state.atkAnim = 0.20;
+
+      if (hc.id === 'yoriichi') {
+        addSlashFX(state.x + Math.cos(aim) * 42, sy + Math.sin(aim) * 42, aim, 130, 2.2, '#ef4444', 12, 0.18);
+        checkFortressExteriorAttack(state.x + Math.cos(aim) * 65, state.y + Math.sin(aim) * 65, 130, baseH * 1.4, true, true, true, 3);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 55, state.y + Math.sin(aim) * 55, e.x, e.y) < 135) {
+          damageEnemy(e, baseH * 1.85, 210, aim, 0.25, { crit: true, ignoreHardness: true, color: '#ef4444' });
+        }
+      } else if (hc.id === 'sukuna') {
+        for (let k = -1; k <= 1; k++) {
+          const a = aim + k * 0.16;
+          addSpaceSlash(state.x + Math.cos(a) * 24, sy + Math.sin(a) * 24, state.x + Math.cos(a) * 240, sy + Math.sin(a) * 240, 8, '#ef4444', 0.15);
+        }
+        checkFortressExteriorAttack(state.x + Math.cos(aim) * 110, state.y + Math.sin(aim) * 110, 140, baseH * 1.5, true, true, true, 3);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 110, state.y + Math.sin(aim) * 110, e.x, e.y) < 150) {
+          damageEnemy(e, baseH * 1.9, 180, aim, 0.2, { crit: true, ignoreHardness: true, color: '#dc2626' });
+        }
+      } else if (hc.id === 'gojo') {
+        addShockwave(state.x + Math.cos(aim) * 55, sy + Math.sin(aim) * 55, 95, '#38bdf8', 0.22);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 55, state.y + Math.sin(aim) * 55, e.x, e.y) < 110) {
+          damageEnemy(e, baseH * 1.65, 290, aim, 0.35, { crit: true, ignoreHardness: true, color: '#38bdf8' });
+        }
+      } else if (hc.id === 'muzan') {
+        for (let k = -1; k <= 1; k++) {
+          const a = aim + k * 0.25;
+          if (tentacleFX.length >= FX_CAP.tentacles) tentacleFX.shift();
+          tentacleFX.push({ x1: state.x, y1: sy, x2: state.x + Math.cos(a) * 195, y2: sy + Math.sin(a) * 195, life: 0.16, maxLife: 0.16 });
+        }
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 90, state.y + Math.sin(aim) * 90, e.x, e.y) < 125) {
+          damageEnemy(e, baseH * 1.6, 170, aim, 0.2, { ignoreHardness: true, color: '#f43f5e' });
+        }
+      } else if (hc.id === 'kokushibo') {
+        const reach = state.kokushiboLongSword ? 225 : 115;
+        addSlashFX(state.x + Math.cos(aim) * (reach * 0.45), sy + Math.sin(aim) * (reach * 0.45), aim, reach, 2.3, '#c084fc', 11, 0.18);
+        addCrescentFX(state.x + Math.cos(aim) * (reach * 0.7), sy + Math.sin(aim) * (reach * 0.7), aim, reach * 0.65, '#a855f7', 0.22);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * (reach * 0.5), state.y + Math.sin(aim) * (reach * 0.5), e.x, e.y) < reach) {
+          damageEnemy(e, baseH * (state.kokushiboLongSword ? 2.1 : 1.65), 210, aim, 0.25, { crit: true, ignoreHardness: true, color: '#c084fc' });
+        }
+      } else if (hc.id === 'toji') {
+        const isSpear = state.tojiWeapon === 'spear';
+        addSlashFX(state.x + Math.cos(aim) * 44, sy + Math.sin(aim) * 44, aim, 105, 1.9, isSpear ? '#34d399' : '#e2e8f0', 10, 0.16);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 52, state.y + Math.sin(aim) * 52, e.x, e.y) < 115) {
+          damageEnemy(e, baseH * 1.85, 220, aim, 0.25, { crit: true, ignoreHardness: !isSpear, breakShield: isSpear, color: isSpear ? '#34d399' : '#f8fafc' });
+        }
+      } else if (hc.id === 'gyomei') {
+        addSlashFX(state.x + Math.cos(aim) * 60, sy + Math.sin(aim) * 60, aim, 145, 2.4, '#f59e0b', 13, 0.18);
+        checkFortressExteriorAttack(state.x + Math.cos(aim) * 75, state.y + Math.sin(aim) * 75, 145, baseH * 1.5, true, true, state.attackMode, 3);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 70, state.y + Math.sin(aim) * 70, e.x, e.y) < 150) {
+          damageEnemy(e, baseH * 1.9, 310, aim, 0.4, { crit: true, ignoreHardness: true, color: '#f59e0b' });
+        }
+      } else if (hc.id === 'akaza') {
+        addShockwave(state.x + Math.cos(aim) * 48, sy + Math.sin(aim) * 48, 90, '#38bdf8', 0.2);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 48, state.y + Math.sin(aim) * 48, e.x, e.y) < 105) {
+          damageEnemy(e, baseH * 1.8, 280, aim, 0.3, { crit: true, ignoreHardness: true, color: '#38bdf8' });
+        }
+      } else if (hc.id === 'douma') {
+        addSlashFX(state.x + Math.cos(aim) * 48, sy + Math.sin(aim) * 48, aim, 125, 2.2, '#67e8f9', 11, 0.18);
+        for (let k = -1; k <= 1; k++) {
+          const a = aim + k * 0.14;
+          bullets.push({ x: state.x + Math.cos(a) * 20, y: sy + Math.sin(a) * 20, px: state.x, py: sy, vx: Math.cos(a) * 1650, vy: Math.sin(a) * 1650, fromPlayer: true, dmg: Math.round(baseH * 0.95), kind: 'ice_shard', ignoreHardness: true, stun: 0.45, life: 0.28, inside: !!state.inside });
+        }
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 55, state.y + Math.sin(aim) * 55, e.x, e.y) < 125) {
+          damageEnemy(e, baseH * 1.65, 190, aim, 0.45, { crit: true, ignoreHardness: true, color: '#67e8f9' });
+        }
+      } else if (hc.id === 'zohakuten') {
+        addShockwave(state.x, sy, 145, '#eab308', 0.24);
+        for (let k = -1; k <= 1; k++) {
+          const a = aim + k * 0.18;
+          bullets.push({ x: state.x + Math.cos(a) * 22, y: sy + Math.sin(a) * 22, px: state.x, py: sy, vx: Math.cos(a) * 1750, vy: Math.sin(a) * 1750, fromPlayer: true, dmg: Math.round(baseH * 1.15), kind: 'zoha_bolt', ignoreHardness: true, stun: 0.35, life: 0.32, inside: !!state.inside });
+        }
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 155) {
+          damageEnemy(e, baseH * 1.6, 260, Math.atan2(e.y - state.y, e.x - state.x), 0.35, { ignoreHardness: true, color: '#facc15' });
+        }
+      } else if (hc.id === 'levi') {
+        state.atkTimer = 0.13;
+        if (state.leviGearActive && state.leviGas > 0) {
+          moveWithCollision(state, Math.cos(aim) * 44, Math.sin(aim) * 44, 13);
+          addAfterimage(state.x, state.y, aim, '#10b981');
+        }
+        addSlashFX(state.x + Math.cos(aim) * 42, sy + Math.sin(aim) * 42, aim, 110, 2.4, '#34d399', 10, 0.14);
+        addSlashFX(state.x + Math.cos(aim) * 42, sy + Math.sin(aim) * 42, aim + 0.4, 100, 2.4, '#e2e8f0', 7, 0.14);
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 50, state.y + Math.sin(aim) * 50, e.x, e.y) < 118) {
+          damageEnemy(e, baseH * 1.95, 190, aim, 0.25, { crit: true, ignoreHardness: true, color: '#34d399' });
+        }
+      }
+      return;
+    }
+
+    const w = getCurWeapon();
+    const m = getMastery(w.cat);
+    state.atkTimer = w.cd;
+    state.atkAnim = 0.20;
+    const dmg = Math.round((w.dmg + state.powLv * 4.5 + state.lv * 1.2) * (1 + (m.lv - 1) * 0.06));
+    gainWeaponMastery(w.cat, 6);
+
+    if (w.cat === 'gun' || w.cat === 'heavy') {
+      bullets.push({
+        x: state.x + Math.cos(aim) * 18, y: sy + Math.sin(aim) * 18, px: state.x, py: sy,
+        vx: Math.cos(aim) * (w.cat === 'heavy' ? 1250 : 2300), vy: Math.sin(aim) * (w.cat === 'heavy' ? 1250 : 2300),
+        fromPlayer: true, dmg, kind: w.pierce ? 'pierce' : w.cat, weaponCat: w.cat, blastR: w.blastR || 120, life: w.range / 2200, inside: !!state.inside
+      });
+    } else {
+      addSlashFX(state.x + Math.cos(aim) * 32, sy + Math.sin(aim) * 32, aim, w.range, 1.7, w.cat === 'sword' ? '#38bdf8' : '#facc15', 8, 0.16);
+      checkFortressExteriorAttack(state.x + Math.cos(aim) * 40, state.y + Math.sin(aim) * 40, w.range, dmg, false);
+      for (const e of enemies) {
+        if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 35, state.y + Math.sin(aim) * 35, e.x, e.y) <= w.range + 14) {
+          damageEnemy(e, dmg, 150, aim, w.id === 'baton' ? 0.5 : 0.15, { weaponCat: w.cat });
+        }
+      }
+    }
+  }
+
+  // === 스킬 발동 (4슬롯 통일 체계) ===
+  function useSkill(slotIdx) {
+    if (state.dying || state.gameOver || state.inCar) return;
+    const hc = getActiveHiddenChar();
+    const aim = getAimAngle();
+    state.facing = aim;
+    const sy = state.y - 14 - state.jumpZ;
+    const baseH = Math.round(520 + state.powLv * 22 + state.lv * 4.5);
+
+    if (hc) {
+      const sk = hc.skills[slotIdx];
+      if (!sk) { showToast('➖ 비어 있는 스킬 슬롯입니다.'); return; }
+      if (hc.id === 'zohakuten' && state.hantenguForm) { showToast('👹 한텐구 본체 상태에서는 재변신까지 버텨야 합니다!'); return; }
+      if (hc.id !== 'sukuna' && (state.skillCds[slotIdx] || 0) > 0) return;
+      state.skillCds[slotIdx] = hc.id === 'sukuna' ? 0 : sk.cd;
+
+      if (hc.id === 'yoriichi') {
+        if (slotIdx === 0) {
+          state.whiteFlash = 0.42;
+          for (let s = 0; s < 6; s++) { moveWithCollision(state, Math.cos(aim) * 44, Math.sin(aim) * 44, 13); addAfterimage(state.x, state.y, aim, '#ef4444'); }
+          addSpaceSlash(state.x - Math.cos(aim) * 280, sy - Math.sin(aim) * 280, state.x + Math.cos(aim) * 120, sy + Math.sin(aim) * 120, 16, '#ff2d2d', 0.24);
+          triggerExplosion(state.x, state.y, 210, baseH * 3.4, !!state.inside, false, { color: '#ef4444', envDestroy: true });
+        } else if (slotIdx === 1) {
+          addShockwave(state.x, sy, 290, '#ef4444', 0.35);
+          addSlashFX(state.x, sy, aim, 270, Math.PI * 2, '#f59e0b', 16, 0.25);
+          triggerExplosion(state.x, state.y, 280, baseH * 3.8, !!state.inside, false, { color: '#f59e0b', envDestroy: true });
+        } else if (slotIdx === 2) {
+          state.yoriichi13Active = !state.yoriichi13Active;
+          showToast(state.yoriichi13Active ? '☀️ 해의 호흡 제13형 발동!' : '☀️ 제13형 해제');
+        }
+      } else if (hc.id === 'sukuna') {
+        if (slotIdx === 0) {
+          for (let i = 0; i < 9; i++) {
+            const a = aim + rand(-0.38, 0.38), len = rand(220, 380);
+            addSpaceSlash(state.x + rand(-40, 40), sy + rand(-40, 40), state.x + Math.cos(a) * len, sy + Math.sin(a) * len, 10, '#ef4444', 0.18);
+          }
+          triggerExplosion(state.x + Math.cos(aim) * 180, state.y + Math.sin(aim) * 180, 220, baseH * 3.2, !!state.inside, false, { color: '#dc2626', envDestroy: true });
+        } else if (slotIdx === 1) {
+          const tx = state.x + Math.cos(aim) * 320, ty = state.y + Math.sin(aim) * 320;
+          triggerExplosion(tx, ty, 380, baseH * 5.2, !!state.inside, false, { color: '#f97316', envDestroy: true, maxCivHits: 8 });
+        } else if (slotIdx === 2) {
+          state.sukunaDomainTimer = 7.5; state.sukunaDomainX = state.x; state.sukunaDomainY = state.y;
+          showToast('⛩️ 영역 전개 — 복마어주자!');
+        } else if (slotIdx === 3) {
+          addSpaceSlash(state.x - Math.cos(aim) * 80, sy - Math.sin(aim) * 80, state.x + Math.cos(aim) * 680, sy + Math.sin(aim) * 680, 22, '#ffffff', 0.28);
+          triggerExplosion(state.x + Math.cos(aim) * 340, state.y + Math.sin(aim) * 340, 260, baseH * 6.5, !!state.inside, false, { color: '#ef4444', envDestroy: true });
+        }
+      } else if (hc.id === 'gojo') {
+        if (slotIdx === 0) {
+          const tx = state.x + Math.cos(aim) * 260, ty = state.y + Math.sin(aim) * 260;
+          addShockwave(tx, ty, 280, '#38bdf8', 0.38);
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(tx, ty, e.x, e.y) < 340) {
+            e.x = tx + rand(-30, 30); e.y = ty + rand(-30, 30);
+            damageEnemy(e, baseH * 3.0, 40, aim, 0.8, { ignoreHardness: true, color: '#38bdf8' });
+          }
+          launchNearbyVehicles(tx, ty, 320, -420);
+        } else if (slotIdx === 1) {
+          triggerExplosion(state.x + Math.cos(aim) * 190, state.y + Math.sin(aim) * 190, 310, baseH * 4.2, !!state.inside, false, { color: '#ef4444', envDestroy: true });
+        } else if (slotIdx === 2) {
+          purpleOrbs.push({ x: state.x + Math.cos(aim) * 40, y: sy + Math.sin(aim) * 40, vx: Math.cos(aim) * 760, vy: Math.sin(aim) * 760, r: 125, dmg: baseH * 3.5, life: 1.8, inside: !!state.inside });
+          showToast('🟣 허식 「자(茈)」!');
+        } else if (slotIdx === 3) {
+          state.gojoDomainTimer = 7.0; state.gojoDomainX = state.x; state.gojoDomainY = state.y;
+          showToast('🌌 영역 전개 — 무량공처!');
+        }
+      } else if (hc.id === 'muzan') {
+        if (slotIdx === 0) {
+          triggerExplosion(state.x, state.y, 320, baseH * 3.4, !!state.inside, false, { color: '#f43f5e', envDestroy: true });
+        } else if (slotIdx === 1) {
+          state.muzanTentacleActive = !state.muzanTentacleActive;
+          showToast(state.muzanTentacleActive ? '🦑 흑혈 촉수 난무 ON!' : '🦑 촉수 난무 OFF');
+        } else if (slotIdx === 2) {
+          if ((state.demons || []).length >= 6) return showToast('🩸 혈귀는 최대 6기까지 거느릴 수 있습니다.');
+          state.demons.push({ id: nextEntId++, name: `십이귀월 ${state.demons.length + 1}호`, isDemon: true, active: true, lv: 50, teamwork: 80, x: state.x + rand(-40, 40), y: state.y + rand(-40, 40), facing: 0, walkPhase: 0, atkCd: 0.3, shirt: '#dc2626', jacket: '#09090b' });
+          addShockwave(state.x, sy, 140, '#dc2626', 0.35);
+          showToast('🩸 강력한 혈귀 동료를 창조했습니다!');
+        } else if (slotIdx === 3) {
+          for (let k = 0; k < 10; k++) {
+            const a = (k / 10) * Math.PI * 2;
+            if (tentacleFX.length >= FX_CAP.tentacles) tentacleFX.shift();
+            tentacleFX.push({ x1: state.x, y1: sy, x2: state.x + Math.cos(a) * 360, y2: sy + Math.sin(a) * 360, isThorn: true, life: 0.42, maxLife: 0.42 });
+          }
+          triggerExplosion(state.x, state.y, 370, baseH * 4.8, !!state.inside, false, { color: '#be123c', envDestroy: true });
+        }
+      } else if (hc.id === 'kokushibo') {
+        if (slotIdx === 0) {
+          for (let k = -2; k <= 2; k++) {
+            const a = aim + k * 0.16;
+            addCrescentFX(state.x + Math.cos(a) * 140, sy + Math.sin(a) * 140, a, 120, '#c084fc', 0.28);
+          }
+          triggerExplosion(state.x + Math.cos(aim) * 170, state.y + Math.sin(aim) * 170, 210, baseH * 3.3, !!state.inside, false, { color: '#a855f7', envDestroy: true });
+        } else if (slotIdx === 1) {
+          state.kokushiboLongSword = !state.kokushiboLongSword;
+          showToast(state.kokushiboLongSword ? '🌙 허곡신거 장도(10m+) 전개!' : '🌙 기본 검신 복귀');
+        } else if (slotIdx === 2) {
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2;
+            addCrescentFX(state.x + Math.cos(a) * 210, sy + Math.sin(a) * 210, a, 165, '#e879f9', 0.35);
+          }
+          triggerExplosion(state.x, state.y, 360, baseH * 4.9, !!state.inside, false, { color: '#9333ea', envDestroy: true });
+        }
+      } else if (hc.id === 'toji') {
+        if (slotIdx === 0) {
+          for (let s = 0; s < 5; s++) { moveWithCollision(state, Math.cos(aim) * 48, Math.sin(aim) * 48, 13); addAfterimage(state.x, state.y, aim, '#34d399'); }
+          triggerExplosion(state.x, state.y, 180, baseH * 3.5, !!state.inside, false, { color: '#10b981', envDestroy: true });
+        } else if (slotIdx === 1) {
+          addSlashFX(state.x, sy, aim, 250, Math.PI * 2, '#34d399', 12, 0.25);
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 260) {
+            damageEnemy(e, baseH * 3.2, 260, aim, 0.6, { breakShield: true, color: '#34d399' });
+          }
+        } else if (slotIdx === 2) {
+          for (let i = 0; i < 8; i++) addSpaceSlash(state.x + rand(-140, 140), sy + rand(-140, 140), state.x + rand(-140, 140), sy + rand(-140, 140), 11, '#f8fafc', 0.22);
+          triggerExplosion(state.x, state.y, 290, baseH * 4.6, !!state.inside, false, { color: '#34d399', envDestroy: true });
+        }
+      } else if (hc.id === 'gyomei') {
+        if (slotIdx === 0) {
+          state.gyomeiSpinActive = !state.gyomeiSpinActive;
+          showToast(state.gyomeiSpinActive ? '📿 초고속 철구 회전 ON! (눈에 보이지 않는 속도)' : '📿 철구 회전 정지');
+        } else if (slotIdx === 1) {
+          triggerExplosion(state.x + Math.cos(aim) * 160, state.y + Math.sin(aim) * 160, 290, baseH * 4.1, !!state.inside, false, { color: '#f59e0b', envDestroy: true });
+        } else if (slotIdx === 2) {
+          triggerExplosion(state.x, state.y, 380, baseH * 5.0, !!state.inside, false, { color: '#fbbf24', envDestroy: true });
+        }
+      } else if (hc.id === 'akaza') {
+        if (slotIdx === 0) {
+          state.akazaRanshikiTimer = 5.0;
+          showToast('👊 파괴살 · 난식 (5초간 투기 충격파 연사)!');
+        } else if (slotIdx === 1) {
+          const tx = state.x + Math.cos(aim) * 210, ty = state.y + Math.sin(aim) * 210;
+          addShockwave(tx, ty, 640, '#38bdf8', 0.52);
+          addShockwave(tx, ty, 420, '#f472b6', 0.42);
+          createRoadCrater(tx, ty, 110, true);
+          triggerExplosion(tx, ty, 640, baseH * 7.8, !!state.inside, false, { color: '#38bdf8', envDestroy: true, maxDebris: 16, maxCivHits: 12 });
+          showToast('💥 파괴살 · 멸식!! 도시 블록 일대 초토화!');
+        } else if (slotIdx === 2) {
+          state.akazaEndTimer = 4.2;
+          for (let k = 0; k < 4; k++) {
+            const a = (k / 4) * Math.PI * 2;
+            akazaClones.push({ x: state.x + Math.cos(a) * 110, y: state.y + Math.sin(a) * 110, facing: a, life: 4.2 });
+          }
+          showToast('❄️ 파괴살 · 종식 청은난잔광!');
+        }
+      } else if (hc.id === 'douma') {
+        if (slotIdx === 0) {
+          const tx = state.x + Math.cos(aim) * 190, ty = state.y + Math.sin(aim) * 190;
+          addShockwave(tx, ty, 270, '#67e8f9', 0.38);
+          spawnParts(tx, ty, '#cffafe', 20, 230, 5.0);
+          if (icePillars.length > 14) icePillars.shift();
+          icePillars.push({ kind: 'lotus', x: tx, y: ty, r: 240, life: 2.6, maxLife: 2.6 });
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(tx, ty, e.x, e.y) <= 270) {
+            damageEnemy(e, baseH * 3.4, 80, aim, 2.4, { ignoreHardness: true, color: '#67e8f9' });
+          }
+          showToast('🌫️ 혈귀술 · 얼어붙은 구름 & 넝쿨 연꽃!');
+        } else if (slotIdx === 1) {
+          const tx = state.x + Math.cos(aim) * 240, ty = state.y + Math.sin(aim) * 240;
+          if (icePillars.length > 14) icePillars.shift();
+          icePillars.push({ kind: 'goddess', x: tx, y: ty, ang: aim, r: 290, life: 2.2, maxLife: 2.2 });
+          triggerExplosion(tx, ty, 310, baseH * 4.5, !!state.inside, false, { color: '#38bdf8', envDestroy: true });
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(tx, ty, e.x, e.y) <= 320) e.stun = Math.max(e.stun, 2.2);
+          showToast('🧊 혹한의 겨울 여신 & 겨울철 고드름 폭격!');
+        } else if (slotIdx === 2) {
+          doumaClones = [];
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2;
+            doumaClones.push({ x: state.x + Math.cos(a) * 95, y: state.y + Math.sin(a) * 95, facing: a, atkCd: 0.25 + k * 0.08, life: 14.0 });
+          }
+          addShockwave(state.x, sy, 180, '#67e8f9', 0.35);
+          showToast('⛄ 결정의 아이 6체 소환!');
+        } else if (slotIdx === 3) {
+          const tx = state.x + Math.cos(aim) * 220, ty = state.y + Math.sin(aim) * 220;
+          if (icePillars.length > 14) icePillars.shift();
+          icePillars.push({ kind: 'bodhisattva', x: tx, y: ty, r: 460, life: 3.4, maxLife: 3.4 });
+          addShockwave(tx, ty, 480, '#bae6fd', 0.52);
+          triggerExplosion(tx, ty, 470, baseH * 6.8, !!state.inside, false, { color: '#67e8f9', envDestroy: true, maxDebris: 12 });
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(tx, ty, e.x, e.y) <= 480) e.stun = Math.max(e.stun, 3.0);
+          showToast('🪷 최대 오의 — 무빙 · 수련보살!!');
+        }
+      } else if (hc.id === 'zohakuten') {
+        if (slotIdx === 0) {
+          for (let k = -1; k <= 1; k++) {
+            const a = aim + k * 0.22;
+            if (zohakutenDragons.length > 10) zohakutenDragons.shift();
+            zohakutenDragons.push({ x: state.x + Math.cos(a) * 45, y: state.y + Math.sin(a) * 45, vx: Math.cos(a) * 580, vy: Math.sin(a) * 580, ang: a, hitCd: 0, life: 2.4, inside: !!state.inside });
+          }
+          spawnDebris(state.x + Math.cos(aim) * 90, state.y + Math.sin(aim) * 90, 8, 260);
+          showToast('🐉 혈귀술 · 석목룡(石木竜) 소환!');
+        } else if (slotIdx === 1) {
+          addShockwave(state.x, sy, 340, '#ef4444', 0.36);
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2;
+            addSpaceSlash(state.x + Math.cos(a) * 280, sy - 180, state.x + Math.cos(a) * 280, sy + Math.sin(a) * 260, 12, '#f87171', 0.26);
+          }
+          triggerExplosion(state.x, state.y, 350, baseH * 4.4, !!state.inside, false, { color: '#eab308', envDestroy: true });
+          showToast('⚡ 뇌고 타격 — 광뢰(狂雷) & 폭풍!');
+        } else if (slotIdx === 2) {
+          addShockwave(state.x, sy, 310, '#facc15', 0.34);
+          for (let k = -2; k <= 2; k++) {
+            const a = aim + k * 0.14;
+            bullets.push({ x: state.x + Math.cos(a) * 24, y: sy + Math.sin(a) * 24, px: state.x, py: sy, vx: Math.cos(a) * 2250, vy: Math.sin(a) * 2250, fromPlayer: true, dmg: Math.round(baseH * 2.6), kind: 'pierce', ignoreHardness: true, life: 0.42, inside: !!state.inside });
+          }
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) <= 310) {
+            damageEnemy(e, baseH * 3.1, 320, Math.atan2(e.y - state.y, e.x - state.x), 1.8, { ignoreHardness: true, color: '#eab308' });
+          }
+          showToast('🌳 무간업수 · 광압명파 · 격루자돌!');
+        } else if (slotIdx === 3) {
+          for (let k = 0; k < 4; k++) {
+            const a = aim + (k - 1.5) * 0.28;
+            if (zohakutenDragons.length > 10) zohakutenDragons.shift();
+            zohakutenDragons.push({ x: state.x + Math.cos(a) * 60, y: state.y + Math.sin(a) * 60, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, ang: a, hitCd: 0, life: 2.6, inside: !!state.inside });
+          }
+          triggerExplosion(state.x + Math.cos(aim) * 270, state.y + Math.sin(aim) * 270, 440, baseH * 6.4, !!state.inside, false, { color: '#facc15', envDestroy: true, maxDebris: 12 });
+          showToast('🌪️ 석목룡 복합 속성 일제 사격!!');
+        }
+      } else if (hc.id === 'levi') {
+        if (slotIdx === 0) {
+          if (state.leviGearActive && state.leviGas > 0) {
+            moveWithCollision(state, Math.cos(aim) * 95, Math.sin(aim) * 95, 13);
+            state.leviWireTimer = 0.25; state.leviWireX = state.x + Math.cos(aim) * 140; state.leviWireY = state.y + Math.sin(aim) * 140;
+          }
+          addSlashFX(state.x, sy, aim, 135, Math.PI * 2, '#10b981', 14, 0.20);
+          addSlashFX(state.x, sy, aim + 1.2, 120, Math.PI * 2, '#f8fafc', 8, 0.20);
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) <= 145) {
+            damageEnemy(e, baseH * 2.5, 220, aim, 0.35, { crit: true, ignoreHardness: true, color: '#10b981' });
+          }
+        } else if (slotIdx === 1) {
+          for (let s = 0; s < 5; s++) { moveWithCollision(state, Math.cos(aim) * 44, Math.sin(aim) * 44, 13); addAfterimage(state.x, state.y, aim, '#10b981'); }
+          addSpaceSlash(state.x - Math.cos(aim) * 210, sy - Math.sin(aim) * 210, state.x + Math.cos(aim) * 110, sy + Math.sin(aim) * 110, 16, '#34d399', 0.25);
+          triggerExplosion(state.x + Math.cos(aim) * 60, state.y + Math.sin(aim) * 60, 220, baseH * 5.4, !!state.inside, false, { color: '#10b981', envDestroy: true });
+          showToast('⚔️ 진심 참격!!');
+        } else if (slotIdx === 2) {
+          bullets.push({
+            x: state.x + Math.cos(aim) * 22, y: sy + Math.sin(aim) * 22, px: state.x, py: sy,
+            vx: Math.cos(aim) * 1750, vy: Math.sin(aim) * 1750,
+            fromPlayer: true, dmg: Math.round(baseH * 4.2), kind: 'heavy', weaponCat: 'heavy', blastR: 210, life: 0.45, inside: !!state.inside
+          });
+          addShockwave(state.x, sy, 65, '#34d399', 0.18);
+        }
+      }
+      return;
+    }
+
+    const sid = state.equippedSkills[slotIdx];
+    const sk = SKILLS.find(x => x.id === sid);
+    if (!sk || (state.skillCds[slotIdx] || 0) > 0) return;
+    state.skillCds[slotIdx] = sk.cd;
+    const baseDmg = Math.round(35 + state.powLv * 8 + state.lv * 2.5);
+
+    if (sk.id === 'onetwo') {
+      addSlashFX(state.x + Math.cos(aim) * 35, sy + Math.sin(aim) * 35, aim, 85, 1.6, '#facc15', 10, 0.2);
+      for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x + Math.cos(aim) * 40, state.y + Math.sin(aim) * 40, e.x, e.y) < 92) damageEnemy(e, baseDmg * 1.9, 220, aim, 0.35);
+    } else if (sk.id === 'spin_slash') {
+      addSlashFX(state.x, sy, aim, 115, Math.PI * 2, '#38bdf8', 11, 0.24);
+      for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 120) damageEnemy(e, baseDmg * 2.1, 240, Math.atan2(e.y - state.y, e.x - state.x), 0.3);
+    } else if (sk.id === 'dash_strike') {
+      moveWithCollision(state, Math.cos(aim) * 135, Math.sin(aim) * 135, 13);
+      addShockwave(state.x, sy, 110, '#38bdf8', 0.28);
+      for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 115) damageEnemy(e, baseDmg * 2.3, 280, aim, 0.45);
+    } else if (sk.id === 'grenade') {
+      bullets.push({ x: state.x, y: sy, px: state.x, py: sy, vx: Math.cos(aim) * 850, vy: Math.sin(aim) * 850, fromPlayer: true, dmg: baseDmg * 3.0, kind: 'heavy', blastR: 135, life: 0.45, inside: !!state.inside });
+    } else if (sk.id === 'heal_breath') {
+      const heal = Math.round(state.maxHp * 0.35);
+      state.hp = Math.min(state.maxHp, state.hp + heal);
+      addFloat(state.x, state.y - 42, `+${heal} HP`, '#34d399', 14);
+    } else if (sk.id === 'airstrike') {
+      for (let k = 0; k < 3; k++) {
+        artilleryZones.push({ x: state.x + Math.cos(aim) * (150 + k * 75) + rand(-40, 40), y: state.y + Math.sin(aim) * (150 + k * 75) + rand(-40, 40), r: 110, timer: 0.6 + k * 0.25, dmg: baseDmg * 3.6, inside: !!state.inside });
+      }
+      showToast('🎯 지원 포격 좌표 요청 완료!');
+    }
+  }
+
+  function triggerPlayerJump() {
+    if (state.inCar || state.dying || state.gameOver) return;
+    if (state.jumpZ <= 1) {
+      state.jumpVz = state.hiddenChar ? 460 : 340;
+      spawnParts(state.x, state.y + 2, '#94a3b8', 6, 90, 3);
+    }
+  }
+  function cycleHiddenDash() {
+    if (!state.hiddenChar) return;
+    state.hiddenDashStage = ((state.hiddenDashStage || 0) + 1) % 3;
+    showToast(['🚶 일반 보행', '⚡ 초고속 질주', '🔥 마하 돌파'][state.hiddenDashStage] + ' 전환');
+  }
+  function toggleHiddenPassive() {
+    const hc = getActiveHiddenChar();
+    if (!hc) return;
+    if (hc.id === 'gojo') {
+      state.gojoInfinityOn = !state.gojoInfinityOn;
+      showToast(state.gojoInfinityOn ? '♾️ 무하한 배리어 ON' : '♾️ 무하한 배리어 OFF');
+    } else if (hc.id === 'toji') {
+      state.tojiWeapon = state.tojiWeapon === 'spear' ? 'katana' : 'spear';
+      showToast(state.tojiWeapon === 'spear' ? '🔱 천역모 장착 (실드 해제)' : '🗡️ 석혼도 장착 (방어 무시)');
+    } else if (hc.id === 'levi') {
+      if (state.leviGasRecharging) return showToast(`💨 가스 완충 대기 중... (${Math.ceil(state.leviGasRechargeTimer)}초 남음)`);
+      if (state.leviGas <= 0) return showToast('💨 가스가 소진되었습니다! 1분 후 완충됩니다.');
+      state.leviGearActive = !state.leviGearActive;
+      showToast(state.leviGearActive ? '💨 입체기동장치 가동!' : '💨 입체기동장치 정지');
+    }
+  }
+  function useReverseCursedHeal() {
+    const hc = getActiveHiddenChar();
+    if (!hc || !hc.hasRctHeal) return;
+    const heal = Math.round(state.maxHp * 0.45);
+    state.hp = Math.min(state.maxHp, state.hp + heal);
+    addShockwave(state.x, state.y - 14, 95, '#67e8f9', 0.3);
+    addFloat(state.x, state.y - 44, `✨ 반전술식 +${heal}`, '#67e8f9', 14);
+  }
+  function toggleAttackMode() {
+    state.attackMode = !state.attackMode;
+    showToast(state.attackMode ? '🔥 공격모드 ON (시민·건물 타격 허용)' : '🛡️ 일반모드 ON (시민 보호)');
+  }
+  function toggleVehicle() {
+    if (state.inside || state.inWater || state.worldMode !== 'mainland') return;
+    const v = getActiveVehicle();
+    if (!v) return;
+    if (state.inCar) {
+      state.inCar = false; state.carSpeedCur = 0; ensurePlayerNotStuck();
+      showToast(`🚶 ${v.name}에서 하차했습니다.`);
+    } else {
+      if (state.carHp <= 0) state.carHp = v.hp;
+      state.inCar = true; state.hiddenDashStage = 0;
+      showToast(`${v.ico} ${v.name}에 탑승했습니다.`);
+    }
+  }
+  function requestPoliceSupport() {
+    if (state.inside || state.worldMode !== 'mainland' || state.wantedTimer > 0) return;
+    if (!getNearbyPoliceHub(state.x, state.y)) return showToast('🚔 경찰서 인근(950px 이내)에서만 지원 요청 가능합니다.');
+    if ((state.policeSupportCd || 0) > 0) return showToast(`🚔 재요청 대기: ${Math.ceil(state.policeSupportCd)}초`);
+    state.policeSupportCd = 45;
+    for (let i = 0; i < 3; i++) {
+      policeUnits.push({ x: state.x + rand(-60, 60), y: state.y + rand(-60, 60), facing: 0, walkPhase: 0, atkCd: 0.3, dmg: Math.round(28 + state.lv * 0.8), life: 40 });
+    }
+    showToast('🚔 경찰 기동대 3명이 지원 출동했습니다!');
+  }
+  function navToFinalFortress() {
+    const ff = DISTRICTS.find(d => d.id === FINAL_FORTRESS_ID);
+    if (!ff) return;
+    state.navTarget = { name: ff.name, x: ff.fortressX, y: ff.fortressY + 180 };
+    showToast('🧭 56구역 산악 최종 요새로 내비게이션을 설정했습니다!');
+  }
+  function clearNavTarget() { state.navTarget = null; }
+  // === 피격 · 사망 · 조하쿠텐/한텐구 본체 전환 ===
+  function applyPlayerDamage(rawDmg) {
+    if (state.invulnTimer > 0 || state.dying || state.gameOver) return;
+    const hc = getActiveHiddenChar();
+    if (hc && hc.id === 'gojo' && state.gojoInfinityOn) {
+      addFloat(state.x, state.y - 40, '♾️ 무하한 차단', '#38bdf8', 11);
+      return;
+    }
+    const dmg = Math.max(1, Math.round(rawDmg));
+    if (state.inCar) {
+      state.carHp = Math.max(0, state.carHp - dmg);
+      state.shake = Math.max(state.shake, 5);
+      addFloat(state.x, state.y - 38, `차량 -${dmg}`, '#fb923c', 11);
+      if (state.carHp <= 0) {
+        state.inCar = false;
+        triggerExplosion(state.x, state.y, 120, 180, false, false, { color: '#f97316' });
+        showToast('💥 차량이 대파되어 긴급 탈출했습니다!');
+      }
+      return;
+    }
+
+    state.hp = Math.max(0, state.hp - dmg);
+    state.invulnTimer = 0.24;
+    state.screenFlash = 0.28;
+    state.shake = Math.max(state.shake, 6);
+    addFloat(state.x, state.y - 36, `-${dmg}`, '#f87171', 12);
+    spawnParts(state.x, state.y - 14, '#ef4444', 5, 110, 3);
+
+    if (state.hp <= 0) {
+      // v38: 조하쿠텐 체력 0 -> 작고 약한 한텐구 본체 전환 (18초 생존 시 재변신, 본체 HP 0 시 사망)
+      if (hc && hc.id === 'zohakuten' && !state.hantenguForm) {
+        state.hantenguForm = true;
+        state.hantenguTimer = state.hantenguMaxTime;
+        recalcStats(true);
+        state.invulnTimer = 1.6;
+        addShockwave(state.x, state.y - 14, 180, '#a855f7', 0.45);
+        spawnParts(state.x, state.y - 14, '#e879f9', 16, 220, 4.5);
+        showToast('👹 조하쿠텐 붕괴! 작고 약한 한텐구 본체로 전환! (18초 생존 시 재변신 · 사망 주의)');
+        return;
+      }
+
+      state.dying = { timer: 1.6 };
+      state.yoriichi13Active = false;
+      state.muzanTentacleActive = false;
+      state.gyomeiSpinActive = false;
+      state.leviGearActive = false;
+      showToast('💀 치명상을 입었습니다...');
+    }
+  }
+
+  function triggerGameOver() {
+    state.gameOver = true;
+    state.dying = null;
+    const ov = document.getElementById('gameover-overlay');
+    const sub = document.getElementById('go-sub-txt');
+    const box = document.getElementById('go-stats-box');
+    const hc = getActiveHiddenChar();
+    sub.textContent = (hc && hc.id === 'zohakuten' && state.hantenguForm)
+      ? '한텐구 본체가 끝내 버티지 못하고 소멸했습니다.'
+      : '네온 시티의 치열한 전투 속에서 쓰러졌습니다.';
+    box.innerHTML = `레벨: Lv.${state.lv} · 보유 자금: $${state.money.toLocaleString()}<br>해방 요새: ${countConqueredDistricts()}/56 · 경과 일수: ${state.day}일차`;
+    ov.style.display = 'flex';
+  }
+
+  // === 복구: 아파트 층/호수 · 택시 미션 · 배달 미션 ===
+  function goAptFloor(floor) {
+    if (!state.inside || state.inside.type !== 'apt_building') return;
+    state.aptFloor = clamp(floor, 1, state.inside.maxAptFloor || 6);
+    state.aptRoom = null;
+    state.interior = buildInteriorFor(state.inside);
+    state.x = 120; state.y = 195;
+    closeModal();
+    showToast(`🛗 ${state.inside.name} ${state.aptFloor}층 도착`);
+  }
+
+  function interactAptDoor(b, room) {
+    const hk = `${b.id}:${room}`;
+    if (state.delivery && state.delivery.aptId === b.id && state.delivery.aptRoom === room) {
+      completeDelivery();
+      return;
+    }
+    if (state.ownedHomes.includes(hk)) {
+      state.aptRoom = room;
+      state.interior = buildInteriorFor(b);
+      state.x = state.interior.w / 2; state.y = state.interior.h - 46;
+      showToast(`🔑 내 아파트 [${b.name} ${room}호] 입장`);
+      return;
+    }
+    openModal('apt_door_menu', { b, room, hk });
+  }
+
+  function ringAptBellPrank(b, room) {
+    closeModal();
+    changeReputation(-3, '아파트 벨튀');
+    addFloat(state.x, state.y - 42, `🔔 ${room}호 벨튀!`, '#fb923c', 13);
+    showToast(`🔔 ${b.name} ${room}호 초인종을 누르고 도망쳤습니다! (평판 -3)`);
+  }
+
+  function buyAptRoom(b, room, price) {
+    const hk = `${b.id}:${room}`;
+    if (state.money < price) return showToast(`💸 자금이 부족합니다! (필요: $${price.toLocaleString()})`);
+    state.money -= price;
+    if (!state.ownedHomes.includes(hk)) state.ownedHomes.push(hk);
+    closeModal();
+    saveGameNow();
+    showToast(`🏠 [${b.name} ${room}호] 매입 완료! 이제 언제든 출입·휴식할 수 있습니다.`);
+  }
+
+  function startDeliveryMission() {
+    if (state.delivery) return showToast('📦 이미 진행 중인 배달이 있습니다!');
+    const apt = pick(BUILDINGS.filter(b => b.type === 'apt_building'));
+    const fl = Math.floor(rand(1, (apt.maxAptFloor || 6) + 1));
+    const room = `${fl}0${Math.floor(rand(1, 4))}`;
+    const reward = 240 + fl * 35;
+    state.delivery = { aptId: apt.id, aptName: apt.name, aptFloor: fl, aptRoom: room, reward };
+    state.navTarget = { name: `📦 배달: ${apt.name} ${room}호`, x: apt.x + apt.w / 2, y: apt.y + apt.h + 26 };
+    closeModal();
+    showToast(`📦 배달 수락! [${apt.name} ${room}호]로 배달하세요. (+$${reward})`);
+  }
+
+  function completeDelivery() {
+    if (!state.delivery) return;
+    const del = state.delivery;
+    state.deliveriesDone = (state.deliveriesDone || 0) + 1;
+    state.spdLv++;
+    recalcStats(false);
+    gainXp(45);
+    changeReputation(2, '신속 배달');
+    const { net } = applyWorkIncome(del.reward, '배달');
+    addFloat(state.x, state.y - 44, `📦 배달 완료 +$${net}`, '#fde047', 14);
+    state.delivery = null;
+    if (state.navTarget && state.navTarget.name && state.navTarget.name.includes('배달')) state.navTarget = null;
+    saveGame();
+  }
+
+  function startTaxiMission() {
+    if (state.taxiMission) return showToast('🚕 이미 진행 중인 택시 콜이 있습니다!');
+    if (!state.ownedVehicles.length) return showToast('🚗 택시 미션은 차량을 1대 이상 보유해야 시작할 수 있습니다!');
+    const pool = BUS_STOPS.concat(BUILDINGS.filter(b => b.landmark).map(b => ({ name: b.name, x: b.x + b.w / 2, y: b.y + b.h + 26 })));
+    const pSpot = pick(pool);
+    let dSpot = pick(pool);
+    if (dSpot.name === pSpot.name) dSpot = pool[0];
+    const tripM = Math.max(350, Math.round(dist(pSpot.x, pSpot.y, dSpot.x, dSpot.y) / PX_PER_METER));
+    const fare = Math.round(220 + tripM * 0.22);
+    state.taxiMission = { stage: 'pickup', pickupName: pSpot.name, pickupX: pSpot.x, pickupY: pSpot.y, destName: dSpot.name, destX: dSpot.x, destY: dSpot.y, fare, tripM };
+    state.navTarget = { name: `🚕 승객 탑승: ${pSpot.name}`, x: pSpot.x, y: pSpot.y };
+    closeModal();
+    showToast(`🚕 택시 콜 수락! 차량 탑승 후 [${pSpot.name}]에서 승객을 태우세요.`);
+  }
+
+  function pickupTaxiPassenger() {
+    const tm = state.taxiMission;
+    if (!tm || tm.stage !== 'pickup') return;
+    tm.stage = 'dropoff';
+    state.navTarget = { name: `🚕 목적지: ${tm.destName}`, x: tm.destX, y: tm.destY };
+    addFloat(state.x, state.y - 44, '🚕 승객 탑승 완료!', '#38bdf8', 13);
+    showToast(`🚕 승객 탑승! [${tm.destName}]까지 안전하게 모셔다 드리세요.`);
+  }
+
+  function completeTaxiMission() {
+    const tm = state.taxiMission;
+    if (!tm || tm.stage !== 'dropoff') return;
+    const gross = tm.fare + Math.round(rand(30, 95));
+    state.taxiTripsDone = (state.taxiTripsDone || 0) + 1;
+    state.spdLv++;
+    recalcStats(false);
+    gainXp(55);
+    changeReputation(2, '친절 운행');
+    const { net } = applyWorkIncome(gross, '택시 운행');
+    addFloat(state.x, state.y - 46, `🚕 정산 +$${net}`, '#facc15', 14);
+    state.taxiMission = null;
+    state.navTarget = null;
+    saveGame();
+  }
+
+  // === 건물 출입 · 실내 생성 · 상호작용 ===
+  function buildInteriorFor(b) {
+    const w = 560, h = 370;
+    const furn = [];
+    if (b.type === 'apt_building') {
+      if (state.aptRoom) {
+        furn.push(
+          { kind: 'rug', x: 160, y: 150, w: 240, h: 120, color: '#1e293b', walkable: true },
+          { kind: 'bed', x: 410, y: 74, w: 108, h: 62, color: '#1d4ed8', label: `${state.aptRoom}호 침대` },
+          { kind: 'desk', x: 46, y: 76, w: 104, h: 46, color: '#475569', label: '책상' }
+        );
+        return { w, h, b, furn, floorColor: '#111827', wallColor: '#1e3a8a', isAptRoom: true };
+      }
+      const fl = state.aptFloor || 1;
+      furn.push(
+        { kind: 'rug', x: 30, y: 140, w: 500, h: 90, color: '#1e293b', walkable: true },
+        { kind: 'elevator', x: 34, y: 72, w: 72, h: 48, color: '#0284c7', label: `🛗 ${fl}F` }
+      );
+      const doors = [
+        { room: `${fl}01`, x: 155, y: 52, w: 68, h: 24 },
+        { room: `${fl}02`, x: 265, y: 52, w: 68, h: 24 },
+        { room: `${fl}03`, x: 375, y: 52, w: 68, h: 24 }
+      ];
+      for (const dr of doors) {
+        const isDel = state.delivery && state.delivery.aptId === b.id && state.delivery.aptRoom === dr.room;
+        const isOwn = state.ownedHomes.includes(`${b.id}:${dr.room}`);
+        furn.push({ kind: 'apt_door', room: dr.room, x: dr.x, y: dr.y, w: dr.w, h: dr.h, color: isDel ? '#d97706' : (isOwn ? '#059669' : '#475569'), label: `${dr.room}호` });
+      }
+      return { w, h, b, furn, floorColor: '#0f172a', wallColor: '#334155', doors };
+    }
+
+    furn.push(
+      { kind: 'rug', x: 180, y: 145, w: 200, h: 110, color: '#1e293b', walkable: true },
+      { kind: 'counter', x: 180, y: 58, w: 200, h: 36, color: '#334155', label: b.name }
+    );
+    if (b.type === 'lounge' || b.type === 'cafe' || b.type === 'restaurant') {
+      furn.push(
+        { kind: 'table', x: 70, y: 135, w: 72, h: 46, color: '#78350f' },
+        { kind: 'table', x: 418, y: 135, w: 72, h: 46, color: '#78350f' }
+      );
+    } else if (b.type === 'home' || b.type === 'house' || b.type === 'cabin') {
+      furn.push(
+        { kind: 'bed', x: 420, y: 78, w: 100, h: 58, color: '#1d4ed8', label: '침대' },
+        { kind: 'desk', x: 48, y: 80, w: 96, h: 44, color: '#475569', label: '책상' }
+      );
+    } else if (b.type === 'gym' || b.type === 'dojo') {
+      furn.push({ kind: 'mat', x: 120, y: 130, w: 320, h: 160, color: '#7f1d1d', walkable: true });
+    }
+    for (const dc of b.decos || []) furn.push({ kind: 'deco', x: dc.x, y: dc.y, w: 44, h: 36, color: '#0f766e', label: dc.ico || '🪑' });
+    return { w, h, b, furn, floorColor: b.type === 'dojo' ? '#451a03' : '#111827', wallColor: b.wall || '#1e293b' };
+  }
+
+  function enterBuilding(b) {
+    if (state.inCar) { state.inCar = false; state.carSpeedCur = 0; }
+    state.outX = state.x; state.outY = state.y;
+    state.inside = b;
+    state.aptFloor = 1;
+    state.aptRoom = null;
+    state.interior = buildInteriorFor(b);
+    state.x = state.interior.w / 2;
+    state.y = state.interior.h - 46;
+    state.facing = -Math.PI / 2;
+
+    if (b.type === 'fortress') {
+      const ds = state.districtState[b.districtId] || {};
+      if (!ds.conquered) {
+        state.fortFloor = 1;
+        spawnFortressFloorEnemies(b);
+      }
+    }
+    showToast(`${b.icon || '🏢'} [${b.name}]에 입장했습니다.`);
+  }
+
+  function spawnFortressFloorEnemies(b) {
+    enemies = enemies.filter(e => !e.inside);
+    const fl = state.fortFloor || 1, maxFl = b.maxFloors || 3;
+    const cnt = b.isFinalFortress ? 6 : 4;
+    for (let i = 0; i < cnt; i++) {
+      spawnTerrorist(rand(90, 470), rand(110, 230), i === 0 ? 'elite' : 'grunt', true, true, 'terror', false, fl);
+    }
+    if (fl >= maxFl) spawnExoBoss(280, 120, b.districtId, false, false, !!b.isFinalFortress);
+  }
+
+  function exitBuilding() {
+    if (!state.inside) return;
+    const b = state.inside;
+    if (b.type === 'apt_building' && state.aptRoom) {
+      state.aptRoom = null;
+      state.interior = buildInteriorFor(b);
+      state.x = 280; state.y = 140;
+      showToast('🚪 아파트 복도로 나왔습니다.');
+      return;
+    }
+    enemies = enemies.filter(e => !e.inside);
+    state.inside = null;
+    state.interior = null;
+    state.aptRoom = null;
+    state.x = b.x + b.w / 2;
+    state.y = b.y + b.h + 28;
+    ensurePlayerNotStuck();
+    showToast('🚪 건물 밖으로 나왔습니다.');
+  }
+
+  function getNearestInteractable() {
+    if (state.dying || state.gameOver) return null;
+    if (state.inside && state.interior) {
+      const b = state.inside, it = state.interior;
+      if (dist(state.x, state.y, it.w / 2, it.h - 18) < 58) {
+        return { kind: 'exit', label: state.aptRoom ? '[E] 🚪 복도로 나가기' : '[E] 🚪 밖으로 나가기' };
+      }
+      if (b.type === 'apt_building') {
+        if (state.aptRoom) {
+          if (dist(state.x, state.y, 464, 105) < 76) return { kind: 'apt_rest', label: '[E] 🛏️ 휴식 & 완전 회복' };
+          return null;
+        }
+        if (dist(state.x, state.y, 70, 96) < 72) return { kind: 'apt_elev', label: `[E] 🛗 엘리베이터 (${state.aptFloor}F)` };
+        for (const dr of it.doors || []) {
+          if (dist(state.x, state.y, dr.x + dr.w / 2, dr.y + dr.h + 12) < 56) {
+            return { kind: 'apt_door', b, room: dr.room, label: `[E] 🚪 ${dr.room}호 상호작용` };
+          }
+        }
+        return null;
+      }
+      if (dist(state.x, state.y, it.w / 2, 105) < 78) {
+        if (b.type === 'fortress') {
+          const ds = state.districtState[b.districtId] || {};
+          if (!ds.conquered) {
+            const alive = enemies.filter(e => e.inside && e.hp > 0).length;
+            if (alive > 0) return { kind: 'fort_blocked', label: `⚔️ 남은 적 ${alive}명 처치 필요` };
+            if ((state.fortFloor || 1) < (b.maxFloors || 3)) return { kind: 'fort_next', label: `[E] ⬆️ ${state.fortFloor + 1}층으로 진입` };
+          }
+          return { kind: 'security_hub', b, label: '[E] 🛡️ 치안 본부 관리' };
+        }
+        return { kind: 'service', b, label: `[E] ${b.icon || '✨'} ${b.name} 이용` };
+      }
+      return null;
+    }
+
+    if (state.worldMode === 'island') {
+      for (const n of islandNodes) if (n.hp > 0 && dist(state.x, state.y, n.x, n.y) < 54) return { kind: 'gather', node: n, label: `[E] ${n.kind === 'wood' ? '🪵 벌목' : '🪨 채광'}` };
+      if (dist(state.x, state.y, 0, ISLAND_R - 45) < 78) return { kind: 'island_exit', label: '[E] ⛵ 본토로 귀항' };
+      return null;
+    }
+    if (state.worldMode === 'village') {
+      if (dist(state.x, state.y, 0, VILLAGE_R - 50) < 84) return { kind: 'island_exit', label: '[E] 🚢 본토 여객선 탑승' };
+      return null;
+    }
+
+    for (const b of getAllBuildings()) {
+      if (isBuildingCollapsed(b)) continue;
+      if (dist(state.x, state.y, b.x + b.w / 2, b.y + b.h + 14) < 62) return { kind: 'enter', b, label: `[E] ${b.icon || '🚪'} ${b.name} 입장` };
+    }
+    for (const bs of BUS_STOPS) if (dist(state.x, state.y, bs.x, bs.y) < 58) return { kind: 'bus', bs, label: `[E] 🚌 ${bs.name} 버스 탑승` };
+    for (const fs of FISHING_SPOTS) if (dist(state.x, state.y, fs.x, fs.y) < 62) return { kind: 'fish', fs, label: `[E] 🎣 ${fs.name} 낚시` };
+    for (const t of TERRAINS) {
+      if ((t.kind === 'soccer' || t.kind === 'basketball') && dist(state.x, state.y, t.x + t.w / 2, t.y + t.h / 2) < 110) {
+        return { kind: 'sport', t, label: `[E] ${t.kind === 'soccer' ? '⚽ 풋살' : '🏀 농구'} 미니게임` };
+      }
+    }
+    return null;
+  }
+
+  function triggerInteract() {
+    const it = getNearestInteractable();
+    if (!it) return;
+    if (it.kind === 'exit') exitBuilding();
+    else if (it.kind === 'enter') enterBuilding(it.b);
+    else if (it.kind === 'apt_elev') openModal('apt_elevator');
+    else if (it.kind === 'apt_door') interactAptDoor(it.b, it.room);
+    else if (it.kind === 'apt_rest') { state.hp = state.maxHp; state.st = state.maxSt; saveGameNow(); showToast('🛏️ 내 아파트에서 푹 쉬어 완전 회복 & 저장 완료!'); }
+    else if (it.kind === 'fort_blocked') showToast('⚔️ 현재 층의 모든 적을 처치해야 올라갈 수 있습니다!');
+    else if (it.kind === 'fort_next') { state.fortFloor++; spawnFortressFloorEnemies(state.inside); showToast(`⬆️ 요새 ${state.fortFloor}층 진입!`); }
+    else if (it.kind === 'security_hub') openModal('security_hub', it.b);
+    else if (it.kind === 'service') openBuildingService(it.b);
+    else if (it.kind === 'bus') openModal('bus_stop', it.bs);
+    else if (it.kind === 'fish') {
+      const catchVal = Math.round(rand(75, 290));
+      state.money += catchVal; gainXp(35);
+      addFloat(state.x, state.y - 42, `🐟 낚시 성공 +$${catchVal}`, '#38bdf8', 13);
+    } else if (it.kind === 'sport') startSportGame(it.t.kind);
+    else if (it.kind === 'gather') {
+      it.node.hp--;
+      if (it.node.kind === 'wood') state.islandWood++; else state.islandStone++;
+      addFloat(it.node.x, it.node.y - 24, it.node.kind === 'wood' ? '+1 🪵' : '+1 🪨', '#fde047', 12);
+    } else if (it.kind === 'island_exit') returnToMainland();
+  }
+
+  function openBuildingService(b) {
+    if (b.type === 'home' || b.type === 'house' || b.type === 'cabin') {
+      state.hp = state.maxHp; state.st = state.maxSt; saveGameNow();
+      showToast('🏠 아지트에서 휴식하여 체력·스태미나 완전 회복 & 저장 완료!');
+    } else if (b.type === 'hospital') openModal('hospital');
+    else if (b.type === 'weapon_shop') openModal('weapon_shop');
+    else if (b.type === 'gym' || b.type === 'dojo') openModal('train_status');
+    else if (b.type === 'car_dealer') openModal('car_dealer');
+    else if (b.type === 'subway') openModal('subway');
+    else if (b.type === 'casino') openModal('casino_games');
+    else if (b.type === 'arcade') openArcadeGame();
+    else if (b.type === 'port') openModal('port_travel');
+    else if (b.type === 'airport') openModal('airport_defense');
+    else if (b.type === 'hotel') openModal('hotel');
+    else if (b.type === 'company') openModal('corp_career');
+    else if (b.type === 'realty') openModal('build_menu');
+    else if (b.type === 'police') openModal('police_station');
+    else if (b.type === 'delivery_hub') openModal('taxi_delivery');
+    else openModal('part_time_job', b);
+  }
+
+  function openSmallTalk() {
+    const c = citizens.find(x => !x.downed && dist(state.x, state.y, x.x, x.y) < 75);
+    if (!c) return;
+    if (c.scoutable) openModal('scout_citizen', c);
+    else {
+      c.speech = getContextualCitizenLine();
+      c.speechTimer = 3.2;
+      addFloat(c.x, c.y - 46, '💬 대화 +1 평판', '#38bdf8', 11);
+      changeReputation(1);
+    }
+  }
+
+  // === 특수 모드 (방어전 · 외딴섬 · 섬마을 · 스포츠 · 오락실 · 건축 미리보기) ===
+  function startTravelOverlay(title, route, icon, dur, onDone) {
+    state.subwayTravel = { title, route, icon, timer: 0, dur, onDone };
+    document.getElementById('subway-title-txt').textContent = title;
+    document.getElementById('subway-route-txt').textContent = route;
+    document.getElementById('subway-train-ico').textContent = icon;
+    document.getElementById('subway-overlay').style.display = 'flex';
+  }
+
+  function enterIslandMode(mode) {
+    closeModal();
+    if (state.inside) exitBuilding();
+    startTravelOverlay(mode === 'island' ? '⛵ 외딴섬 탐험 출항' : '🚢 큰 섬 휴양 마을 여객선', '본토 부두 ➔ 해상 항로', mode === 'island' ? '⛵' : '🚢', 1.8, () => {
+      state.worldMode = mode;
+      state.x = 0; state.y = mode === 'island' ? ISLAND_R - 95 : VILLAGE_R - 95;
+      enemies = []; citizens = []; trafficCars = [];
+      if (mode === 'island') {
+        islandNodes = Array.from({ length: 16 }, (_, i) => {
+          const a = rand(0, Math.PI * 2), r = rand(80, ISLAND_R - 120);
+          return { kind: i % 2 === 0 ? 'wood' : 'stone', x: Math.cos(a) * r, y: Math.sin(a) * r, hp: 5 };
+        });
+      } else {
+        villageNpcs = Array.from({ length: 6 }, (_, i) => ({ x: Math.cos(i) * 200, y: Math.sin(i) * 180, facing: rand(0, 6), shirt: '#34d399', jacket: '#065f46', hair: '#0f172a' }));
+      }
+      showToast(mode === 'island' ? '🏝️ 외딴섬 도착! 목재/석재를 채집해 보세요.' : '🏡 큰 섬 휴양 마을 도착!');
+    });
+  }
+
+  function returnToMainland() {
+    startTravelOverlay('🚢 본토 귀항', '해상 항로 ➔ 남부 여객선 터미널', '🚢', 1.6, () => {
+      state.worldMode = 'mainland';
+      state.x = -205; state.y = 1045;
+      ensurePlayerNotStuck();
+      showToast('🏙️ 네온 시티 본토로 귀항했습니다.');
+    });
+  }
+
+  function buildIslandCabin() {
+    if (state.islandWood < 6 || state.islandStone < 4) return showToast('🪵 목재 6개와 🪨 석재 4개가 필요합니다!');
+    state.islandWood -= 6; state.islandStone -= 4;
+    state.islandCabins.push({ x: state.x - 50, y: state.y - 80, w: 100, h: 72 });
+    state.hp = state.maxHp;
+    showToast('🏡 외딴섬에 나만의 통나무집을 완공했습니다!');
+  }
+
+  function startDefenseMode() {
+    closeModal();
+    if (state.inside) exitBuilding();
+    state.worldMode = 'defense';
+    state.x = 0; state.y = 140;
+    enemies = []; bullets = []; defenseTurrets = []; defenseWalls = []; defenseMines = [];
+    state.defenseState = { wave: 1, points: 220, coreHp: 1200, maxCoreHp: 1200, spawnLeft: 6, spawnCd: 1.5 };
+    showToast('🛡️ 공항 기지 방어전 시작! 코어를 지키세요!');
+  }
+
+  function placeDefenseItem(kind) {
+    const ds = state.defenseState; if (!ds) return;
+    const costs = { wall: 40, turret: 100, mine: 60 };
+    if (ds.points < costs[kind]) return showToast(`⚡ 포인트 부족! (필요: ${costs[kind]} PT)`);
+    ds.points -= costs[kind];
+    if (kind === 'wall') defenseWalls.push({ x: state.x - 36, y: state.y - 12, w: 72, h: 20, hp: 420, maxHp: 420 });
+    else if (kind === 'turret') defenseTurrets.push({ x: state.x, y: state.y, hp: 300, atkCd: 0.25, ang: 0 });
+    else if (kind === 'mine') defenseMines.push({ x: state.x, y: state.y, r: 95, dmg: 380 });
+    showToast(`🛠️ 방어 설비 [${kind}] 설치 완료!`);
+  }
+  function repairAllDefenseWalls() {
+    const ds = state.defenseState; if (!ds || ds.points < 50) return showToast('⚡ 50 PT 필요!');
+    ds.points -= 50;
+    ds.coreHp = Math.min(ds.maxCoreHp, ds.coreHp + 280);
+    for (const w of defenseWalls) w.hp = w.maxHp;
+    showToast('🔧 코어 및 모든 방벽 수리 완료!');
+  }
+  function endDefenseMode() {
+    const wv = state.defenseState ? state.defenseState.wave : 1;
+    state.defenseBestWave = Math.max(state.defenseBestWave || 0, wv);
+    const reward = wv * 650;
+    state.money += reward;
+    state.defenseState = null;
+    state.worldMode = 'mainland';
+    state.x = 1310; state.y = 1040;
+    enemies = [];
+    showToast(`🛡️ 방어전 종료 (Wave ${wv})! 보상 +$${reward.toLocaleString()}`);
+  }
+  function finishInvasion(win) {
+    if (!state.activeInvasion) return;
+    if (win) { state.money += 1800; changeReputation(10, '침공 격퇴'); showToast('🏆 침공을 격퇴했습니다! +$1,800'); }
+    else { changeReputation(-8, '침공 방어 실패'); showToast('🚨 침공 방어에 실패했습니다.'); }
+    state.activeInvasion = null;
+  }
+
+  function startSportGame(kind) {
+    state.sportGame = { kind, cursor: 10, dir: 1, score: 0, tries: 0, maxTries: 5 };
+    document.getElementById('sport-title').textContent = kind === 'soccer' ? '⚽ 풋살 페널티킥' : '🏀 스트릿 3점슛';
+    document.getElementById('sport-score').textContent = '성공: 0 / 5';
+    document.getElementById('sport-hud').style.display = 'flex';
+  }
+  function triggerSportShoot() {
+    const sg = state.sportGame; if (!sg) return;
+    sg.tries++;
+    if (sg.cursor >= 37 && sg.cursor <= 63) { sg.score++; addFloat(state.x, state.y - 45, '🎯 GOAL!!', '#34d399', 15); }
+    else addFloat(state.x, state.y - 45, '💨 아깝다!', '#f87171', 13);
+    document.getElementById('sport-score').textContent = `성공: ${sg.score} / ${sg.maxTries}`;
+    if (sg.tries >= sg.maxTries) stopSportGame(true);
+  }
+  function stopSportGame(reward = false) {
+    const sg = state.sportGame;
+    document.getElementById('sport-hud').style.display = 'none';
+    state.sportGame = null;
+    if (reward && sg) { const cash = sg.score * 160; state.money += cash; gainXp(sg.score * 25); showToast(`🏅 경기 종료! ${sg.score}골 (+$${cash})`); }
+  }
+
+  function openArcadeGame() {
+    arcadeGame = { px: 200, score: 0, shots: [], foes: [], spawnCd: 0.7 };
+    document.getElementById('arcade-title').textContent = '🕹️ 네온 슈터';
+    document.getElementById('arcade-hint').textContent = '좌/우 이동하며 적을 격추하세요!';
+    document.getElementById('arcade-ctrls').innerHTML = `<button class="m-btn" onclick="if(window._arcMove)window._arcMove(-34)">◀ 좌</button><button class="m-btn red" onclick="if(window._arcFire)window._arcFire()">🔥 발사</button><button class="m-btn" onclick="if(window._arcMove)window._arcMove(34)">우 ▶</button>`;
+    window._arcMove = dx => { if (arcadeGame) arcadeGame.px = clamp(arcadeGame.px + dx, 22, 378); };
+    window._arcFire = () => { if (arcadeGame) arcadeGame.shots.push({ x: arcadeGame.px, y: 190 }); };
+    document.getElementById('arcade-overlay').style.display = 'flex';
+  }
+  function closeArcadeGame() {
+    if (arcadeGame && arcadeGame.score > 0) { const cash = Math.round(arcadeGame.score * 8); state.money += cash; showToast(`🕹️ 오락실 ${arcadeGame.score}점! 경품 +$${cash}`); }
+    arcadeGame = null;
+    document.getElementById('arcade-overlay').style.display = 'none';
+  }
+
+  function startBuildPreview(purpose) {
+    closeModal();
+    if (state.inside) exitBuilding();
+    state.buildPreview = { purpose, x: Math.round(state.x - purpose.w / 2), y: Math.round(state.y - purpose.h - 28), w: purpose.w, h: purpose.h, floors: purpose.floors };
+    updateBuildPreviewBar();
+    document.getElementById('build-preview-bar').style.display = 'flex';
+  }
+  function updateBuildPreviewBar() {
+    const bp = state.buildPreview; if (!bp) return;
+    bp.cost = Math.round(bp.purpose.baseCost * ((bp.w * bp.h) / (bp.purpose.w * bp.purpose.h)) * (1 + (bp.floors - 1) * 0.35));
+    document.getElementById('bp-title').textContent = `📐 ${bp.purpose.name}`;
+    document.getElementById('bp-w-txt').textContent = `W:${bp.w}`;
+    document.getElementById('bp-h-txt').textContent = `H:${bp.h}`;
+    document.getElementById('bp-f-txt').textContent = `${bp.floors}F`;
+    document.getElementById('bp-cost-txt').textContent = `$${bp.cost.toLocaleString()}`;
+  }
+  function resizeBuildPreview(dw, dh, df) {
+    const bp = state.buildPreview; if (!bp) return;
+    bp.w = clamp(bp.w + dw, 140, 380); bp.h = clamp(bp.h + dh, 100, 260); bp.floors = clamp(bp.floors + df, 1, 6);
+    updateBuildPreviewBar();
+  }
+  function snapBuildPreviewToPlayer() {
+    const bp = state.buildPreview; if (!bp) return;
+    bp.x = Math.round(state.x - bp.w / 2); bp.y = Math.round(state.y - bp.h - 32);
+  }
+  function confirmBuildPreview() {
+    const bp = state.buildPreview; if (!bp) return;
+    if (state.money < bp.cost) return showToast(`💸 자금 부족! (필요: $${bp.cost.toLocaleString()})`);
+    const p = bp.purpose;
+    if (!p.mountainOk && getZoneAt(bp.x, bp.y).id === 'mountain') return showToast('🏔️ 산악 지대에서는 산장/도장만 건축 가능합니다!');
+    state.money -= bp.cost;
+    state.customBuildings.push({
+      id: `cb_user_${Date.now()}`, type: p.id, icon: p.ico, name: `내 ${p.name}`, custom: true,
+      x: bp.x, y: bp.y, w: bp.w, h: bp.h, floors: bp.floors, income: p.income || 0,
+      wall: p.wall, roof: p.roof, neon: p.neon, decos: []
+    });
+    cancelBuildPreview(); saveGameNow();
+    showToast(`🏗️ [${p.name}] 완공 완료!`);
+  }
+  function cancelBuildPreview() {
+    state.buildPreview = null;
+    document.getElementById('build-preview-bar').style.display = 'none';
+  }
+
+  // === 메인 게임 업데이트 루프 (updateGame) ===
+  function updateGame(rawDt) {
+    if (state.gameOver) return;
+
+    if (state.subwayTravel) {
+      const tr = state.subwayTravel;
+      tr.timer += rawDt;
+      const pct = clamp(tr.timer / tr.dur, 0, 1);
+      document.getElementById('subway-fill').style.width = `${Math.round(pct * 100)}%`;
+      document.getElementById('subway-train-ico').style.left = `${4 + pct * 92}%`;
+      document.getElementById('subway-eta-txt').textContent = `도착까지 ${Math.max(0, tr.dur - tr.timer).toFixed(1)}초`;
+      drawSubwayAnim(pct);
+      if (tr.timer >= tr.dur) {
+        document.getElementById('subway-overlay').style.display = 'none';
+        const fn = tr.onDone; state.subwayTravel = null;
+        if (fn) fn();
+      }
+      return;
+    }
+
+    if (arcadeGame) { updateArcade(rawDt); return; }
+    if (state.dying) { state.dying.timer -= rawDt; if (state.dying.timer <= 0) triggerGameOver(); return; }
+    if (state.hitstop > 0) { state.hitstop -= rawDt; return; }
+
+    let worldDt = rawDt;
+    const hc = getActiveHiddenChar();
+    if (hc && !state.hantenguForm) {
+      if (bullets.some(b => !b.fromPlayer && b.inside === !!state.inside && dist(b.x, b.y, state.x, state.y) < 115)) {
+        worldDt = rawDt * HIDDEN_PHYS.reactionSlowFactor;
+      }
+    }
+
+    // 1) 시간 · 날씨 · 주식 · 쿨타임 · 사채 추심원 · 기업 암살조
+    state.timeMin += rawDt * DAY_MINUTES_PER_SEC;
+    if (state.timeMin >= 1440) { state.timeMin -= 1440; advanceGameDay(state.day + 1); }
+
+    state.weatherTimer -= rawDt;
+    if (state.weatherTimer <= 0) { state.weatherTimer = rand(55, 105); state.weather = pick(['clear', 'clear', 'rain', 'snow']); }
+    state.stockTickTimer -= rawDt;
+    if (state.stockTickTimer <= 0) { state.stockTickTimer = 26; tickStocks(false); }
+
+    if (isDebtOverdue()) {
+      state.collectorSpawnCd -= rawDt;
+      if (state.collectorSpawnCd <= 0) { state.collectorSpawnCd = 42; spawnDebtCollector(); }
+    }
+    const corpRisk = getCorporateTargetRisk();
+    if (corpRisk > 0) {
+      state.companyAssassinCd -= rawDt;
+      if (state.companyAssassinCd <= 0) {
+        state.companyAssassinCd = 55;
+        if (Math.random() < corpRisk) spawnCorpAssassin();
+      }
+    }
+
+    if (state.atkTimer > 0) state.atkTimer = Math.max(0, state.atkTimer - rawDt);
+    if (state.atkAnim > 0) state.atkAnim = Math.max(0, state.atkAnim - rawDt);
+    if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - rawDt);
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - rawDt * 28);
+    if (state.screenFlash > 0) state.screenFlash = Math.max(0, state.screenFlash - rawDt * 1.4);
+    if (state.whiteFlash > 0) state.whiteFlash = Math.max(0, state.whiteFlash - rawDt * 1.3);
+    if (state.newsTimer > 0) state.newsTimer -= rawDt;
+    if (state.encounterBannerTimer > 0) state.encounterBannerTimer -= rawDt;
+    if (state.multiKillTimer > 0) { state.multiKillTimer -= rawDt; if (state.multiKillTimer <= 0) state.multiKillCount = 0; }
+    if (state.wantedTimer > 0) { state.wantedTimer -= rawDt; if (state.wantedTimer <= 0) { state.wantedLevel = 0; state.wantedScore = 0; } }
+    if (state.policeSupportCd > 0) state.policeSupportCd = Math.max(0, state.policeSupportCd - rawDt);
+    if (state.hotelBuff && state.hotelBuff.timer > 0) state.hotelBuff.timer = Math.max(0, state.hotelBuff.timer - rawDt);
+    if (state.leviWireTimer > 0) state.leviWireTimer = Math.max(0, state.leviWireTimer - rawDt);
+    for (let i = 0; i < 4; i++) if (state.skillCds[i] > 0) state.skillCds[i] = Math.max(0, state.skillCds[i] - rawDt);
+
+    if (state.sportGame) {
+      state.sportGame.cursor += state.sportGame.dir * rawDt * 135;
+      if (state.sportGame.cursor >= 96) { state.sportGame.cursor = 96; state.sportGame.dir = -1; }
+      if (state.sportGame.cursor <= 4) { state.sportGame.cursor = 4; state.sportGame.dir = 1; }
+      document.getElementById('sport-cursor').style.left = `${state.sportGame.cursor}%`;
+    }
+
+    // 2) 히든 캐릭터 패시브 & 지속 스킬
+    if (hc) {
+      if (!state.hantenguForm && state.hp < state.maxHp) {
+        if (hc.sunWeakness) state.hp = Math.min(state.maxHp, state.hp + state.maxHp * 0.08 * rawDt);
+        else if (hc.breathRegen) state.hp = Math.min(state.maxHp, state.hp + state.maxHp * 0.045 * rawDt);
+      }
+      if (hc.sunWeakness && isDaySunTime() && !state.inside && state.weather === 'clear') {
+        state.hp = Math.max(1, state.hp - state.maxHp * 0.032 * rawDt);
+        if (Math.random() < rawDt * 6) spawnParts(state.x, state.y - 16, '#fb923c', 2, 70, 3);
+      }
+      if (hc.id === 'zohakuten' && state.hantenguForm) {
+        state.hantenguTimer -= rawDt;
+        if (state.hantenguTimer <= 0) {
+          state.hantenguForm = false; state.hantenguTimer = 0; recalcStats(true);
+          addShockwave(state.x, state.y - 14, 240, '#eab308', 0.45);
+          showToast('⚡ 한텐구 본체 생존 완료! 「조하쿠텐」으로 재변신했습니다!');
+        }
+      }
+      if (hc.id === 'levi') {
+        if (state.leviGasRecharging) {
+          state.leviGasRechargeTimer -= rawDt;
+          if (state.leviGasRechargeTimer <= 0) {
+            state.leviGasRecharging = false; state.leviGasRechargeTimer = 0; state.leviGas = state.leviGasMax;
+            showToast('💨 입체기동장치 가스 완충 완료! (60초)');
+          }
+        } else if (state.leviGearActive) {
+          state.leviGas = Math.max(0, state.leviGas - rawDt);
+          if (Math.random() < rawDt * 18) spawnParts(state.x, state.y - 10, '#e2e8f0', 1, 80, 2.5);
+          if (state.leviGas <= 0) {
+            state.leviGearActive = false; state.leviGasRecharging = true; state.leviGasRechargeTimer = 60;
+            showToast('💨 가스 소진! 1분(60초) 후 자동 완충됩니다.');
+          }
+        }
+      }
+      if (hc.id === 'yoriichi' && state.yoriichi13Active) {
+        state.yoriichi13Cd -= rawDt;
+        if (state.yoriichi13Cd <= 0) {
+          state.yoriichi13Cd = 0.22;
+          addSlashFX(state.x, state.y - 14, rand(0, 6.28), 165, 2.5, '#ef4444', 10, 0.16);
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 175) {
+            damageEnemy(e, 460 + state.powLv * 18, 120, Math.atan2(e.y - state.y, e.x - state.x), 0.2, { ignoreHardness: true, noHitstop: true });
+          }
+        }
+      }
+      if (hc.id === 'muzan' && state.muzanTentacleActive) {
+        state.muzanTentacleCd -= rawDt;
+        if (state.muzanTentacleCd <= 0) {
+          state.muzanTentacleCd = 0.24;
+          for (let k = 0; k < 4; k++) {
+            const a = rand(0, 6.28);
+            if (tentacleFX.length >= FX_CAP.tentacles) tentacleFX.shift();
+            tentacleFX.push({ x1: state.x, y1: state.y - 14, x2: state.x + Math.cos(a) * 190, y2: state.y - 14 + Math.sin(a) * 190, life: 0.16, maxLife: 0.16 });
+          }
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 200) {
+            damageEnemy(e, 390 + state.powLv * 16, 130, Math.atan2(e.y - state.y, e.x - state.x), 0.15, { ignoreHardness: true, noHitstop: true });
+          }
+        }
+      }
+      if (hc.id === 'gyomei' && state.gyomeiSpinActive) {
+        state.gyomeiSpinAng += rawDt * 58;
+        bullets = bullets.filter(b => {
+          if (!b.fromPlayer && b.inside === !!state.inside && dist(b.x, b.y, state.x, state.y) < 155) {
+            spawnParts(b.x, b.y, '#fbbf24', 3, 120, 2.4);
+            return false;
+          }
+          return true;
+        });
+        state.gyomeiSpinCd -= rawDt;
+        if (state.gyomeiSpinCd <= 0) {
+          state.gyomeiSpinCd = 0.11;
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 168) {
+            damageEnemy(e, 540 + state.powLv * 20, 220, Math.atan2(e.y - state.y, e.x - state.x), 0.25, { ignoreHardness: true, noHitstop: true, color: '#f59e0b' });
+          }
+        }
+      }
+      if (state.akazaRanshikiTimer > 0) {
+        state.akazaRanshikiTimer -= rawDt; state.akazaRanshikiCd -= rawDt;
+        if (state.akazaRanshikiCd <= 0) {
+          state.akazaRanshikiCd = 0.14;
+          const a = getAimAngle() + rand(-0.18, 0.18);
+          bullets.push({ x: state.x, y: state.y - 14, px: state.x, py: state.y - 14, vx: Math.cos(a) * 1950, vy: Math.sin(a) * 1950, fromPlayer: true, dmg: 440 + state.powLv * 18, kind: 'pierce', ignoreHardness: true, life: 0.34, inside: !!state.inside });
+        }
+      }
+      if (state.akazaEndTimer > 0) {
+        state.akazaEndTimer -= rawDt; state.akazaEndCd -= rawDt;
+        if (state.akazaEndCd <= 0) {
+          state.akazaEndCd = 0.18;
+          addShockwave(state.x, state.y - 14, 240, '#38bdf8', 0.22);
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.x, state.y, e.x, e.y) < 260) {
+            damageEnemy(e, 480 + state.powLv * 20, 140, Math.atan2(e.y - state.y, e.x - state.x), 0.2, { ignoreHardness: true, noHitstop: true });
+          }
+        }
+      }
+      if (state.sukunaDomainTimer > 0) {
+        state.sukunaDomainTimer -= rawDt; state.sukunaDomainTick -= rawDt;
+        if (state.sukunaDomainTick <= 0) {
+          state.sukunaDomainTick = 0.24;
+          for (let i = 0; i < 3; i++) addSpaceSlash(state.sukunaDomainX + rand(-340, 340), state.sukunaDomainY + rand(-340, 340), state.sukunaDomainX + rand(-340, 340), state.sukunaDomainY + rand(-340, 340), 9, '#ef4444', 0.16);
+          for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.sukunaDomainX, state.sukunaDomainY, e.x, e.y) < 420) {
+            damageEnemy(e, 580 + state.powLv * 22, 40, 0, 0.25, { ignoreHardness: true, noHitstop: true });
+          }
+        }
+      }
+      if (state.gojoDomainTimer > 0) {
+        state.gojoDomainTimer -= rawDt;
+        for (const e of enemies) if (e.inside === !!state.inside && e.hp > 0 && dist(state.gojoDomainX, state.gojoDomainY, e.x, e.y) < 440) e.stun = Math.max(e.stun, 0.6);
+      }
+    }
+
+    // 3) 플레이어 이동 · 점프 · 택시 자동 픽업/하차
+    let mx = joy.active ? joy.dx : 0, my = joy.active ? joy.dy : 0;
+    if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    const mLen = Math.hypot(mx, my);
+    if (mLen > 0) { mx /= mLen; my /= mLen; state.facing = Math.atan2(my, mx); }
+
+    state.inWater = !state.inside && isLakeAt(state.x, state.y);
+    if (state.inWater) { state.oxy = Math.max(0, state.oxy - rawDt * 12); if (state.oxy <= 0) applyPlayerDamage(14 * rawDt); }
+    else state.oxy = Math.min(state.maxOxy, state.oxy + rawDt * 28);
+
+    let moveSpd = 185 + state.spdLv * 4.5;
+    if (state.inCar) {
+      const v = getActiveVehicle();
+      moveSpd = v ? v.speed : 480;
+      if (mLen > 0 && v && v.fuelCap > 0) {
+        if (state.fuel > 0) state.fuel = Math.max(0, state.fuel - rawDt * 2.2);
+        else moveSpd *= 0.32;
+      }
+    } else if (hc) {
+      if (hc.id === 'zohakuten' && state.hantenguForm) moveSpd = 240;
+      else if (hc.id === 'levi' && state.leviGearActive && state.leviGas > 0) moveSpd = 880;
+      else if (state.hiddenDashStage === 2) moveSpd = HIDDEN_PHYS.machSpd;
+      else if (state.hiddenDashStage === 1) moveSpd = HIDDEN_PHYS.dashSpd;
+      else moveSpd = HIDDEN_PHYS.walkSpd;
+    } else if (state.dashing && state.st > 2) {
+      moveSpd *= 1.65;
+      state.st = Math.max(0, state.st - rawDt * 22);
+    } else {
+      state.st = Math.min(state.maxSt, state.st + rawDt * 18);
+    }
+    if (state.inWater && !hc) moveSpd *= 0.58;
+
+    if (mLen > 0) {
+      moveWithCollision(state, mx * moveSpd * rawDt, my * moveSpd * rawDt, state.inCar ? 20 : 13);
+      state.walkPhase += rawDt * (moveSpd / 28);
+      if ((state.hiddenDashStage >= 1 || (hc && hc.id === 'levi' && state.leviGearActive)) && Math.random() < rawDt * 18) {
+        addAfterimage(state.x, state.y, state.facing, hc ? hc.aura : '#38bdf8');
+      }
+    }
+    if (state.jumpZ > 0 || state.jumpVz !== 0) {
+      state.jumpZ += state.jumpVz * rawDt; state.jumpVz -= 1150 * rawDt;
+      if (state.jumpZ <= 0) { state.jumpZ = 0; state.jumpVz = 0; }
+    }
+    if (state.holdingAtk) performAttack();
+
+    // 택시 미션 자동 픽업/하차 판정
+    if (state.taxiMission && !state.inside && state.worldMode === 'mainland' && state.inCar) {
+      const tm = state.taxiMission;
+      if (tm.stage === 'pickup' && dist(state.x, state.y, tm.pickupX, tm.pickupY) < 95) pickupTaxiPassenger();
+      else if (tm.stage === 'dropoff' && dist(state.x, state.y, tm.destX, tm.destY) < 95) completeTaxiMission();
+    } else if (state.navTarget && dist(state.x, state.y, state.navTarget.x, state.navTarget.y) < 110) {
+      showToast(`🧭 [${state.navTarget.name}] 도착!`);
+      state.navTarget = null;
+    }
+
+    // 4) 소환체 · 동료 · 경찰 · 드론 업데이트
+    doumaClones = doumaClones.filter(cl => {
+      cl.life -= rawDt; cl.atkCd -= rawDt;
+      const target = enemies.find(e => e.inside === !!state.inside && e.hp > 0 && dist(cl.x, cl.y, e.x, e.y) < 460);
+      if (target) {
+        const ang = Math.atan2(target.y - cl.y, target.x - cl.x);
+        cl.facing = ang;
+        if (dist(cl.x, cl.y, target.x, target.y) > 130) { cl.x += Math.cos(ang) * 260 * rawDt; cl.y += Math.sin(ang) * 260 * rawDt; }
+        if (cl.atkCd <= 0) {
+          cl.atkCd = 0.55;
+          bullets.push({ x: cl.x, y: cl.y - 12, px: cl.x, py: cl.y - 12, vx: Math.cos(ang) * 1550, vy: Math.sin(ang) * 1550, fromPlayer: true, dmg: 380 + state.powLv * 15, kind: 'ice_shard', ignoreHardness: true, stun: 0.4, life: 0.34, inside: !!state.inside });
+        }
+      } else if (dist(cl.x, cl.y, state.x, state.y) > 110) {
+        const ang = Math.atan2(state.y - cl.y, state.x - cl.x);
+        cl.x += Math.cos(ang) * 240 * rawDt; cl.y += Math.sin(ang) * 240 * rawDt;
+      }
+      return cl.life > 0;
+    });
+
+    zohakutenDragons = zohakutenDragons.filter(dr => {
+      dr.life -= rawDt; dr.hitCd -= rawDt; dr.x += dr.vx * rawDt; dr.y += dr.vy * rawDt;
+      if (dr.hitCd <= 0) {
+        dr.hitCd = 0.16;
+        for (const e of enemies) if (e.inside === dr.inside && e.hp > 0 && dist(dr.x, dr.y, e.x, e.y) < 82) {
+          damageEnemy(e, 480 + state.powLv * 18, 220, dr.ang, 0.4, { ignoreHardness: true, noHitstop: true, color: '#eab308' });
+        }
+      }
+      return dr.life > 0;
+    });
+
+    icePillars = icePillars.filter(ip => { ip.life -= rawDt; return ip.life > 0; });
+    akazaClones = akazaClones.filter(cl => { cl.life -= rawDt; return cl.life > 0; });
+
+    for (const a of getActiveAllies()) {
+      const target = enemies.find(e => e.inside === !!state.inside && e.hp > 0 && dist(a.x, a.y, e.x, e.y) < 380);
+      if (target) {
+        const ang = Math.atan2(target.y - a.y, target.x - a.x);
+        a.facing = ang; a.walkPhase += rawDt * 8;
+        if (dist(a.x, a.y, target.x, target.y) > 54) { a.x += Math.cos(ang) * 190 * rawDt; a.y += Math.sin(ang) * 190 * rawDt; }
+        a.atkCd = (a.atkCd || 0) - rawDt;
+        if (a.atkCd <= 0) { a.atkCd = 0.6; damageEnemy(target, getAllyPower(a), 110, ang, 0.15, { noHitstop: true }); }
+      } else if (dist(a.x, a.y, state.x, state.y) > 90) {
+        const ang = Math.atan2(state.y - a.y, state.x - a.x);
+        a.x += Math.cos(ang) * 210 * rawDt; a.y += Math.sin(ang) * 210 * rawDt; a.facing = ang; a.walkPhase += rawDt * 7;
+      }
+    }
+
+    policeUnits = policeUnits.filter(p => {
+      p.life -= rawDt; p.atkCd -= rawDt;
+      const target = enemies.find(e => !e.inside && e.hp > 0 && e.faction !== 'police_wanted' && dist(p.x, p.y, e.x, e.y) < 420);
+      if (target) {
+        const ang = Math.atan2(target.y - p.y, target.x - p.x); p.facing = ang;
+        if (p.atkCd <= 0) { p.atkCd = 0.45; bullets.push({ x: p.x, y: p.y - 12, px: p.x, py: p.y - 12, vx: Math.cos(ang) * 1750, vy: Math.sin(ang) * 1750, fromPlayer: true, dmg: p.dmg, kind: 'gun', life: 0.35, inside: false }); }
+      } else if (dist(p.x, p.y, state.x, state.y) > 120) {
+        const ang = Math.atan2(state.y - p.y, state.x - p.x); p.x += Math.cos(ang) * 165 * rawDt; p.y += Math.sin(ang) * 165 * rawDt;
+      }
+      return p.life > 0;
+    });
+
+    for (const dr of defenseDrones) {
+      dr.angle += rawDt * 1.1; dr.x = dr.cx + Math.cos(dr.angle) * dr.orbitR; dr.y = dr.cy + Math.sin(dr.angle) * dr.orbitR;
+      if (dr.laserTimer > 0) dr.laserTimer -= rawDt;
+      dr.atkCd -= rawDt;
+      if (dr.atkCd <= 0) {
+        const target = enemies.find(e => !e.inside && e.hp > 0 && dist(dr.x, dr.y, e.x, e.y) < 340);
+        if (target) { dr.atkCd = 0.55; dr.laserTimer = 0.16; dr.tx = target.x; dr.ty = target.y - 12; damageEnemy(target, 75, 40, 0, 0, { noHitstop: true }); }
+      }
+    }
+
+    // 5) 적 · 전차 · 포탑 · 방어전
+    for (const e of enemies) {
+      if (e.hp <= 0 || e.inside !== !!state.inside) continue;
+      if (e.hitFlash > 0) e.hitFlash -= worldDt;
+      if (e.speechTimer > 0) e.speechTimer -= worldDt;
+      if (e.shieldTimer > 0) e.shieldTimer -= worldDt;
+      if (Math.hypot(e.kbX, e.kbY) > 4) { moveWithCollision(e, e.kbX * worldDt, e.kbY * worldDt, 13); e.kbX *= Math.pow(0.06, worldDt); e.kbY *= Math.pow(0.06, worldDt); }
+      if (e.stun > 0) { e.stun -= worldDt; continue; }
+
+      const tx = state.worldMode === 'defense' ? 0 : state.x, ty = state.worldMode === 'defense' ? 0 : state.y;
+      const dP = dist(e.x, e.y, tx, ty);
+      if (e.isExoBoss) tryTriggerHiddenBossBanter(e, dP);
+      if (!e.aggro && dP < 360) triggerEnemyAggro(e);
+      if (e.aggro) {
+        const ang = Math.atan2(ty - e.y, tx - e.x); e.facing = ang;
+        if (dP > (e.hasGun ? 175 : 34)) { moveWithCollision(e, Math.cos(ang) * e.spd * worldDt, Math.sin(ang) * e.spd * worldDt, 13); e.walkPhase += worldDt * 7; }
+        e.atkCd -= worldDt;
+        if (e.atkCd <= 0 && dP < (e.hasGun ? 460 : 54)) {
+          e.atkCd = e.isExoBoss ? 1.15 : 1.55;
+          if (e.hasGun) fireEnemyShotAt(e, tx, ty, 1.0, 0.08, e.isExoBoss);
+          else if (state.worldMode === 'defense' && state.defenseState && dP < 75) state.defenseState.coreHp = Math.max(0, state.defenseState.coreHp - e.dmg);
+          else applyPlayerDamage(e.dmg);
+        }
+        if (e.isExoBoss) {
+          e.patternCd -= worldDt;
+          if (e.patternCd <= 0) {
+            e.patternCd = 4.5;
+            if (Math.random() < 0.45) { e.shieldTimer = 2.6; addShockwave(e.x, e.y - 14, 90, '#c084fc', 0.3); }
+            else for (let k = -2; k <= 2; k++) fireEnemyShotAt(e, tx, ty, 1.15, 0.04 + Math.abs(k) * 0.09, true);
+          }
+        }
+      } else {
+        e.patrolTimer -= worldDt;
+        if (e.patrolTimer <= 0) { e.patrolTimer = rand(2, 5); e.patrolAngle = rand(0, 6.28); }
+        moveWithCollision(e, Math.cos(e.patrolAngle) * 38 * worldDt, Math.sin(e.patrolAngle) * 38 * worldDt, 13);
+        e.walkPhase += worldDt * 3;
+      }
+    }
+    enemies = enemies.filter(e => e.hp > 0);
+
+    if (!state.inside && state.worldMode === 'mainland') {
+      for (const tk of TANKS) {
+        if (tk.destroyed) continue;
+        if (tk.hitFlash > 0) tk.hitFlash -= worldDt;
+        if (dist(tk.x, tk.y, state.x, state.y) < 560) {
+          tk.turretAng = Math.atan2(state.y - tk.y, state.x - tk.x); tk.cannonCd -= worldDt;
+          if (tk.cannonCd <= 0) { tk.cannonCd = 3.2; bullets.push({ x: tk.x + Math.cos(tk.turretAng) * 36, y: tk.y + Math.sin(tk.turretAng) * 36, px: tk.x, py: tk.y, vx: Math.cos(tk.turretAng) * 1150, vy: Math.sin(tk.turretAng) * 1150, fromPlayer: false, dmg: 65 + (tk.diff || 1) * 12, kind: 'tank_shell', blastR: 95, life: 0.75, inside: false }); }
+        }
+      }
+      for (const ft of FORT_TURRETS) {
+        if (ft.destroyed) continue;
+        if (ft.hitFlash > 0) ft.hitFlash -= worldDt;
+        if (dist(ft.x, ft.y, state.x, state.y) < 620) {
+          ft.ang = Math.atan2(state.y - ft.y, state.x - ft.x); ft.atkCd -= worldDt;
+          if (ft.atkCd <= 0) { ft.atkCd = 1.45; bullets.push({ x: ft.x + Math.cos(ft.ang) * 24, y: ft.y + Math.sin(ft.ang) * 24, px: ft.x, py: ft.y, vx: Math.cos(ft.ang) * 1950, vy: Math.sin(ft.ang) * 1950, fromPlayer: false, dmg: 85, kind: 'plasma', life: 0.45, inside: false }); }
+        }
+      }
+    }
+
+    if (state.worldMode === 'defense' && state.defenseState) {
+      const ds = state.defenseState;
+      if (ds.coreHp <= 0) { endDefenseMode(); return; }
+      if (ds.spawnLeft > 0) {
+        ds.spawnCd -= rawDt;
+        if (ds.spawnCd <= 0) {
+          ds.spawnCd = Math.max(0.5, 1.4 - ds.wave * 0.08); ds.spawnLeft--;
+          const side = pick([0, 1, 2, 3]);
+          const sx = side === 0 ? -DEFENSE_W / 2 + 24 : (side === 1 ? DEFENSE_W / 2 - 24 : rand(-420, 420));
+          const sy = side === 2 ? -DEFENSE_H / 2 + 24 : (side === 3 ? DEFENSE_H / 2 - 24 : rand(-320, 320));
+          spawnTerrorist(sx, sy, ds.wave >= 3 && ds.spawnLeft === 0 ? 'boss' : 'grunt', false, true, 'terror', false, ds.wave, true);
+        }
+      } else if (enemies.length === 0) {
+        ds.wave++; ds.points += 140; ds.spawnLeft = 5 + ds.wave * 2;
+        showToast(`🛡️ WAVE ${ds.wave} 시작! (+140 PT)`);
+      }
+      for (const tu of defenseTurrets) {
+        tu.atkCd -= rawDt;
+        if (tu.atkCd <= 0) {
+          const target = enemies.find(e => e.hp > 0 && dist(tu.x, tu.y, e.x, e.y) < 360);
+          if (target) { tu.atkCd = 0.35; tu.ang = Math.atan2(target.y - tu.y, target.x - tu.x); bullets.push({ x: tu.x, y: tu.y, px: tu.x, py: tu.y, vx: Math.cos(tu.ang) * 1800, vy: Math.sin(tu.ang) * 1800, fromPlayer: true, dmg: 62, kind: 'gun', life: 0.3, inside: false }); }
+        }
+      }
+      defenseMines = defenseMines.filter(m => {
+        if (enemies.some(e => e.hp > 0 && dist(m.x, m.y, e.x, e.y) < 34)) { triggerExplosion(m.x, m.y, m.r, m.dmg, false, false); return false; }
+        return true;
+      });
+    }
+
+    // 6) 탄환 · 오브 · 포격 · 시민 · 차량 · 이펙트 정리
+    bullets = bullets.filter(b => {
+      b.px = b.x; b.py = b.y; b.x += b.vx * worldDt; b.y += b.vy * worldDt; b.life -= worldDt;
+      if (b.life <= 0) {
+        if (b.kind === 'heavy' || b.kind === 'tank_shell') triggerExplosion(b.x, b.y, b.blastR || 120, b.dmg, b.inside, !b.fromPlayer, { envDestroy: b.fromPlayer });
+        return false;
+      }
+      if (b.fromPlayer) {
+        for (const e of enemies) {
+          if (e.inside === b.inside && e.hp > 0 && dist(b.x, b.y, e.x, e.y - 12) < 22) {
+            if (b.kind === 'heavy') { triggerExplosion(b.x, b.y, b.blastR || 135, b.dmg, b.inside, false, { envDestroy: true }); return false; }
+            damageEnemy(e, b.dmg, 110, Math.atan2(b.vy, b.vx), b.stun || 0.1, { ignoreHardness: !!b.ignoreHardness, weaponCat: b.weaponCat || 'gun' });
+            if (b.kind !== 'pierce') return false;
+          }
+        }
+        if (!b.inside) {
+          for (const tk of TANKS) if (!tk.destroyed && dist(b.x, b.y, tk.x, tk.y) < 34) { damageTank(tk, b.dmg, b.weaponCat); return false; }
+          for (const ft of FORT_TURRETS) if (!ft.destroyed && dist(b.x, b.y, ft.x, ft.y) < 24) { damageFortTurret(ft, b.dmg); return false; }
+        }
+      } else if (b.inside === !!state.inside && dist(b.x, b.y, state.x, state.y - 14) < 18) {
+        if (b.kind === 'tank_shell') triggerExplosion(b.x, b.y, b.blastR || 95, b.dmg, false, true);
+        else applyPlayerDamage(b.dmg);
+        return false;
+      }
+      return true;
+    });
+
+    purpleOrbs = purpleOrbs.filter(o => {
+      o.x += o.vx * rawDt; o.y += o.vy * rawDt; o.life -= rawDt;
+      checkFortressExteriorAttack(o.x, o.y, o.r, o.dmg * 0.4, true, true, true, 4);
+      for (const e of enemies) if (e.inside === o.inside && e.hp > 0 && dist(o.x, o.y, e.x, e.y) < o.r + 16) damageEnemy(e, o.dmg * 0.55, 220, 0, 0.3, { ignoreHardness: true, noHitstop: true });
+      return o.life > 0;
+    });
+
+    artilleryZones = artilleryZones.filter(az => {
+      az.timer -= rawDt;
+      if (az.timer <= 0) { triggerExplosion(az.x, az.y, az.r, az.dmg, az.inside, false, { envDestroy: true }); return false; }
+      return true;
+    });
+
+    for (const c of citizens) {
+      if (c.speechTimer > 0) c.speechTimer -= rawDt;
+      if (c.downed) { c.downTimer -= rawDt; continue; }
+      c.moveTimer -= rawDt;
+      if (c.moveTimer <= 0) { c.moveTimer = rand(2, 5); c.standing = Math.random() < 0.3; c.facing = rand(0, 6.28); }
+      if (!c.standing) { moveWithCollision(c, Math.cos(c.facing) * c.spd * rawDt, Math.sin(c.facing) * c.spd * rawDt, 11); c.walkPhase += rawDt * 5; }
+    }
+    for (const tc of trafficCars) {
+      tc.x += Math.cos(tc.ang) * tc.baseSpd * worldDt; tc.y += Math.sin(tc.ang) * tc.baseSpd * worldDt;
+      if (state.inCar && dist(tc.x, tc.y, state.x, state.y) < 36) applyPlayerDamage(18);
+    }
+
+    particles = particles.filter(p => { p.x += p.vx * rawDt; p.y += p.vy * rawDt; p.life -= rawDt; return p.life > 0; });
+    floats = floats.filter(f => { f.y += f.vy * rawDt; f.life -= rawDt; return f.life > 0; });
+    slashes = slashes.filter(s => { s.life -= rawDt; return s.life > 0; });
+    spaceSlashes = spaceSlashes.filter(s => { s.life -= rawDt; return s.life > 0; });
+    crescentFX = crescentFX.filter(s => { s.life -= rawDt; return s.life > 0; });
+    tentacleFX = tentacleFX.filter(s => { s.life -= rawDt; return s.life > 0; });
+    afterimages = afterimages.filter(a => { a.life -= rawDt; return a.life > 0; });
+    shockwaves = shockwaves.filter(s => { s.life -= rawDt; s.r = s.maxR * (1 - s.life / s.maxLife); return s.life > 0; });
+    downedEnemies = downedEnemies.filter(d => { d.x += d.vx * rawDt; d.y += d.vy * rawDt; d.vx *= 0.88; d.vy *= 0.88; d.life -= rawDt; return d.life > 0; });
+    debris = debris.filter(d => { d.x += d.vx * rawDt; d.y += d.vy * rawDt; d.z = Math.max(0, d.z + d.vz * rawDt); d.vz -= 780 * rawDt; d.rot += d.vrot * rawDt; d.life -= rawDt; return d.life > 0; });
+    flyingCars = flyingCars.filter(fc => { fc.x += fc.vx * rawDt; fc.y += fc.vy * rawDt; fc.z = Math.max(0, fc.z + fc.vz * rawDt); fc.vz -= 820 * rawDt; fc.rot += fc.vrot * rawDt; fc.life -= rawDt; return fc.life > 0; });
+    roadCraters = roadCraters.filter(rc => { rc.timer -= rawDt; return rc.timer > 0; });
+    brokenTrees = brokenTrees.filter(bt => { bt.timer -= rawDt; if (bt.timer <= 0) delete brokenTreesMap[bt.key]; return bt.timer > 0; });
+
+    for (const k of Object.keys(state.damagedBuildings || {})) {
+      const rec = state.damagedBuildings[k];
+      if (rec.collapsed) { rec.rebuildTimer -= rawDt; if (rec.rebuildTimer <= 0) delete state.damagedBuildings[k]; }
+    }
+    rebuildWorkers = rebuildWorkers.filter(w => {
+      w.workAnim += rawDt * 6;
+      return roadCraters.some(c => c.key === w.targetKey) || !!(state.damagedBuildings && state.damagedBuildings[w.targetKey]);
+    });
+
+    ensureNPCs();
+  }
+
+  function updateArcade(dt) {
+    const g = arcadeGame;
+    g.spawnCd -= dt;
+    if (g.spawnCd <= 0) { g.spawnCd = 0.65; g.foes.push({ x: rand(26, 374), y: -12, spd: rand(65, 115) }); }
+    g.shots.forEach(s => s.y -= 280 * dt);
+    g.shots = g.shots.filter(s => s.y > -10);
+    g.foes.forEach(f => f.y += f.spd * dt);
+    g.foes = g.foes.filter(f => {
+      const hit = g.shots.findIndex(s => dist(s.x, s.y, f.x, f.y) < 18);
+      if (hit >= 0) { g.shots.splice(hit, 1); g.score += 10; return false; }
+      return f.y < 230;
+    });
+    document.getElementById('arcade-score').textContent = `점수: ${g.score}`;
+    arcCtx.fillStyle = '#090d16'; arcCtx.fillRect(0, 0, 400, 220);
+    arcCtx.fillStyle = '#38bdf8'; arcCtx.fillRect(g.px - 14, 192, 28, 12);
+    arcCtx.fillStyle = '#fde047'; g.shots.forEach(s => arcCtx.fillRect(s.x - 2, s.y - 6, 4, 10));
+    arcCtx.fillStyle = '#f43f5e'; g.foes.forEach(f => { arcCtx.beginPath(); arcCtx.arc(f.x, f.y, 11, 0, Math.PI * 2); arcCtx.fill(); });
+  }
+
+  function drawSubwayAnim(pct) {
+    subCtx.fillStyle = '#070b14'; subCtx.fillRect(0, 0, 420, 150);
+    subCtx.fillStyle = '#1e293b'; subCtx.fillRect(0, 105, 420, 45);
+    for (let i = 0; i < 8; i++) {
+      const lx = ((i * 75 - pct * 600) % 480 + 480) % 480 - 30;
+      subCtx.fillStyle = '#38bdf8'; subCtx.fillRect(lx, 26, 26, 5);
+    }
+    subCtx.fillStyle = '#e2e8f0'; subCtx.fillRect(140, 72, 140, 34);
+    subCtx.fillStyle = '#38bdf8'; subCtx.fillRect(152, 80, 28, 14); subCtx.fillRect(192, 80, 28, 14); subCtx.fillRect(232, 80, 28, 14);
+  }
