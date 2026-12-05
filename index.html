@@ -3495,3 +3495,1898 @@
     subCtx.fillStyle = '#e2e8f0'; subCtx.fillRect(140, 72, 140, 34);
     subCtx.fillStyle = '#38bdf8'; subCtx.fillRect(152, 80, 28, 14); subCtx.fillRect(192, 80, 28, 14); subCtx.fillRect(232, 80, 28, 14);
   }
+  // === 캔버스 렌더링 (뷰포트 컬링 · 외곽 험준한 산악 능선 · 히든 11종 연출) ===
+  function drawCharacter(x, y, opts = {}) {
+    const sc = opts.scale || 1;
+    const z = opts.z || 0;
+    const facing = opts.facing || 0;
+    const walk = Math.sin(opts.walkPhase || 0) * 4 * sc;
+    const sy = y - z;
+
+    ctx.save();
+    ctx.translate(x, sy);
+    if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
+
+    // 그림자
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, z + 2, 11 * sc, 5 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 히든 오라 링
+    if (opts.aura) {
+      ctx.strokeStyle = opts.aura;
+      ctx.lineWidth = 2.2;
+      ctx.globalAlpha = (opts.alpha ?? 1) * 0.55;
+      ctx.beginPath();
+      ctx.arc(0, -14 * sc, 18 * sc + Math.sin(performance.now() * 0.008) * 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = opts.alpha ?? 1;
+    }
+
+    // 조하쿠텐 등 뒤 뇌고(雷鼓) 북 5개
+    if (opts.hasDrums) {
+      for (let i = -2; i <= 2; i++) {
+        const a = -Math.PI / 2 + i * 0.45;
+        const dx = Math.cos(a) * 19 * sc, dy = -16 * sc + Math.sin(a) * 14 * sc;
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(dx, dy, 5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // 다리
+    ctx.strokeStyle = opts.pants || '#0f172a';
+    ctx.lineWidth = 4.2 * sc;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-4 * sc, -6 * sc); ctx.lineTo(-4 * sc - walk * 0.6, 2 * sc);
+    ctx.moveTo(4 * sc, -6 * sc); ctx.lineTo(4 * sc + walk * 0.6, 2 * sc);
+    ctx.stroke();
+
+    // 몸통
+    ctx.fillStyle = opts.hitFlash > 0 ? '#ffffff' : (opts.jacket || opts.haori || '#1e3a8a');
+    ctx.fillRect(-8.5 * sc, -21 * sc, 17 * sc, 15 * sc);
+    ctx.fillStyle = opts.hitFlash > 0 ? '#ffffff' : (opts.shirt || '#38bdf8');
+    ctx.fillRect(-4.5 * sc, -20 * sc, 9 * sc, 13 * sc);
+
+    // 머리 & 머리카락
+    ctx.fillStyle = opts.hitFlash > 0 ? '#ffffff' : '#fde68a';
+    ctx.beginPath(); ctx.arc(0, -27 * sc, 7 * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = opts.hair || '#0f172a';
+    ctx.beginPath(); ctx.arc(0, -29 * sc, 7.2 * sc, Math.PI, 0); ctx.fill();
+
+    if (opts.shades) {
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(-5.5 * sc, -28.5 * sc, 11 * sc, 3.2 * sc);
+    }
+
+    // 무기/소품
+    const wx = Math.cos(facing) * 14 * sc, wy = -14 * sc + Math.sin(facing) * 10 * sc;
+    if (opts.hasGun) {
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3.2 * sc;
+      ctx.beginPath(); ctx.moveTo(0, -14 * sc); ctx.lineTo(wx * 1.25, wy); ctx.stroke();
+    } else if (opts.weaponColor) {
+      ctx.strokeStyle = opts.weaponColor; ctx.lineWidth = 3.4 * sc;
+      ctx.beginPath(); ctx.moveTo(0, -14 * sc); ctx.lineTo(wx * (opts.longSword ? 3.8 : 1.5), wy); ctx.stroke();
+    }
+
+    // 보스 실드 돔
+    if (opts.shieldTimer > 0) {
+      ctx.strokeStyle = '#c084fc'; ctx.fillStyle = 'rgba(192,132,252,0.18)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, -14 * sc, 25 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // 체력바 · 이름 · 말풍선
+    if (opts.hp != null && opts.maxHp > 0 && opts.hp < opts.maxHp) {
+      const bw = opts.isBoss ? 52 : 30;
+      ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(-bw / 2, -41 * sc, bw, 5);
+      ctx.fillStyle = opts.isBoss ? '#f43f5e' : '#ef4444';
+      ctx.fillRect(-bw / 2, -41 * sc, bw * clamp(opts.hp / opts.maxHp, 0, 1), 5);
+    }
+    if (opts.label) {
+      ctx.font = 'bold 10px Malgun Gothic'; ctx.textAlign = 'center';
+      ctx.fillStyle = opts.labelColor || '#f8fafc';
+      ctx.fillText(opts.label, 0, -45 * sc);
+    }
+    if (opts.speech && opts.speechTimer > 0) {
+      ctx.font = 'bold 10px Malgun Gothic'; ctx.textAlign = 'center';
+      const tw = ctx.measureText(opts.speech).width + 12;
+      ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1;
+      ctx.fillRect(-tw / 2, -62 * sc, tw, 17); ctx.strokeRect(-tw / 2, -62 * sc, tw, 17);
+      ctx.fillStyle = '#f8fafc'; ctx.fillText(opts.speech, 0, -50 * sc);
+    }
+    ctx.restore();
+  }
+
+  function drawBuilding(b, nightAlpha) {
+    if (isBuildingCollapsed(b)) {
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+      ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fdba74'; ctx.font = 'bold 11px Malgun Gothic'; ctx.textAlign = 'center';
+      ctx.fillText('🧱 붕괴됨 · 복구중', b.x + b.w / 2, b.y + b.h / 2 + 4);
+      return;
+    }
+
+    const roofH = Math.min(34, 10 + (b.floors || 1) * 4);
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.fillRect(b.x + 8, b.y + 8, b.w, b.h);
+
+    ctx.fillStyle = b.wall || '#1e293b';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = b.roof || '#0f172a';
+    ctx.fillRect(b.x + 4, b.y + 4, b.w - 8, b.h - roofH);
+
+    const cols = Math.max(2, Math.floor((b.w - 22) / 26));
+    ctx.fillStyle = nightAlpha > 0.25 ? 'rgba(253, 224, 71, 0.78)' : 'rgba(148, 163, 184, 0.42)';
+    for (let i = 0; i < cols; i++) {
+      ctx.fillRect(b.x + 12 + i * 26, b.y + b.h - roofH + 6, 14, 10);
+    }
+
+    ctx.strokeStyle = b.neon || '#38bdf8';
+    ctx.lineWidth = b.isFinalFortress ? 3.2 : 1.8;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+    if (!b.decor) {
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(b.x + b.w / 2 - 14, b.y + b.h - 10, 28, 10);
+      ctx.fillStyle = b.neon || '#38bdf8';
+      ctx.fillRect(b.x + b.w / 2 - 14, b.y + b.h - 2, 28, 3);
+    }
+
+    const ds = b.districtId ? state.districtState[b.districtId] : null;
+    const label = b.decor ? (b.shopName || '') : `${b.icon || ''} ${b.name}`;
+    if (label) {
+      ctx.font = b.isFinalFortress ? 'bold 13px Malgun Gothic' : 'bold 11px Malgun Gothic';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ds && ds.conquered ? '#34d399' : '#f8fafc';
+      ctx.fillText(ds && ds.conquered ? `🛡️ ${b.name} (해방)` : label, b.x + b.w / 2, b.y + Math.min(24, b.h / 2));
+    }
+    if (b.type === 'fortress' && ds && !ds.conquered && ds.maxStructHp > 0 && ds.structHp < ds.maxStructHp) {
+      const pct = clamp(ds.structHp / ds.maxStructHp, 0, 1);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(b.x + 14, b.y - 12, b.w - 28, 7);
+      ctx.fillStyle = '#f97316'; ctx.fillRect(b.x + 14, b.y - 12, (b.w - 28) * pct, 7);
+    }
+  }
+
+  // 외곽 험준한 산악 능선 절벽 렌더링
+  function drawMountainRidgeBoundary(camX, camY, viewW, viewH) {
+    if (Math.hypot(camX, camY) < RIDGE_INNER_R - Math.max(viewW, viewH)) return;
+    const baseAng = Math.atan2(camY, camX), span = 0.24, steps = 36;
+
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const a = baseAng - span + (span * 2) * (i / steps);
+      const r = getRidgeWallRadiusAtAngle(a);
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const a = baseAng - span + (span * 2) * (i / steps);
+      ctx.lineTo(Math.cos(a) * (WORLD_RADIUS + 1800), Math.sin(a) * (WORLD_RADIUS + 1800));
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#0c1317';
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const a = baseAng - span + (span * 2) * (i / steps);
+      const r = getRidgeRadiusAtAngle(a);
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const a = baseAng - span + (span * 2) * (i / steps);
+      const r = getRidgeWallRadiusAtAngle(a) + 45;
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(39, 46, 54, 0.88)';
+    ctx.fill();
+
+    for (let i = 0; i <= steps; i += 2) {
+      const a = baseAng - span + (span * 2) * (i / steps);
+      const r = getRidgeWallRadiusAtAngle(a) + 25;
+      const px = Math.cos(a) * r, py = Math.sin(a) * r;
+      const peakH = 55 + (i % 3) * 26;
+      ctx.fillStyle = i % 4 === 0 ? '#475569' : '#334155';
+      ctx.beginPath();
+      ctx.moveTo(px - 62, py + 30); ctx.lineTo(px, py - peakH); ctx.lineTo(px + 62, py + 30);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px - 18, py - peakH + 22); ctx.lineTo(px, py - peakH); ctx.lineTo(px + 18, py - peakH + 22);
+      ctx.stroke();
+    }
+  }
+
+  function drawInterior() {
+    const it = state.interior;
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const ox = Math.floor((canvas.width - it.w) / 2);
+    const oy = Math.floor((canvas.height - it.h) / 2);
+    ctx.save();
+    ctx.translate(ox, oy);
+
+    ctx.fillStyle = it.floorColor; ctx.fillRect(0, 0, it.w, it.h);
+    ctx.fillStyle = it.wallColor; ctx.fillRect(0, 0, it.w, 46);
+    ctx.strokeStyle = it.b.neon || '#38bdf8'; ctx.lineWidth = 2.5; ctx.strokeRect(0, 0, it.w, it.h);
+
+    ctx.fillStyle = '#059669'; ctx.fillRect(it.w / 2 - 36, it.h - 14, 72, 12);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px Malgun Gothic'; ctx.textAlign = 'center';
+    ctx.fillText('EXIT', it.w / 2, it.h - 4);
+
+    for (const f of it.furn) {
+      ctx.fillStyle = f.color || '#334155';
+      ctx.fillRect(f.x, f.y, f.w, f.h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
+      ctx.strokeRect(f.x, f.y, f.w, f.h);
+      if (f.label) {
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px Malgun Gothic'; ctx.textAlign = 'center';
+        ctx.fillText(f.label, f.x + f.w / 2, f.y + f.h / 2 + 4);
+      }
+    }
+
+    for (const e of enemies) {
+      if (!e.inside) continue;
+      drawCharacter(e.x, e.y, { facing: e.facing, walkPhase: e.walkPhase, shirt: e.shirt, jacket: e.jacket, hair: e.hair, shades: e.shades, hasGun: e.hasGun, hp: e.hp, maxHp: e.maxHp, hitFlash: e.hitFlash, shieldTimer: e.shieldTimer, isBoss: e.isExoBoss, label: e.isExoBoss ? e.bossName : null, speech: e.speech, speechTimer: e.speechTimer });
+    }
+    drawPlayerAndFX(true);
+    ctx.restore();
+  }
+
+  function drawPlayerAndFX(isInside) {
+    const hc = getActiveHiddenChar();
+
+    if (state.sukunaDomainTimer > 0) {
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.20)'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(state.sukunaDomainX, state.sukunaDomainY, 420, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    if (state.gojoDomainTimer > 0) {
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.22)'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(state.gojoDomainX, state.gojoDomainY, 440, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // 도우마 얼음 연출 (넝쿨 연꽃 · 겨울 여신 · 무빙 수련보살)
+    for (const ip of icePillars) {
+      const a = clamp(ip.life / ip.maxLife, 0, 1);
+      ctx.save(); ctx.globalAlpha = a * 0.85;
+      if (ip.kind === 'bodhisattva') {
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.28)'; ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(ip.x, ip.y, ip.r * 0.55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = 'bold 54px Malgun Gothic'; ctx.textAlign = 'center'; ctx.fillStyle = '#e0f2fe';
+        ctx.fillText('🪷', ip.x, ip.y + 18);
+      } else if (ip.kind === 'goddess') {
+        ctx.strokeStyle = '#38bdf8'; ctx.fillStyle = 'rgba(103,232,249,0.22)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ip.x, ip.y, ip.r * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = 'bold 28px Malgun Gothic'; ctx.textAlign = 'center'; ctx.fillStyle = '#cffafe';
+        ctx.fillText('❄️🧊❄️', ip.x, ip.y + 8);
+      } else {
+        ctx.strokeStyle = '#67e8f9'; ctx.fillStyle = 'rgba(103,232,249,0.18)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(ip.x, ip.y, ip.r * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (const cl of doumaClones) {
+      drawCharacter(cl.x, cl.y, { scale: 0.72, alpha: 0.82, facing: cl.facing, shirt: '#67e8f9', jacket: '#0284c7', hair: '#e0f2fe', aura: '#67e8f9', label: '결정의 아이', labelColor: '#bae6fd' });
+    }
+    for (const dr of zohakutenDragons) {
+      if (dr.inside !== isInside) continue;
+      ctx.save(); ctx.translate(dr.x, dr.y); ctx.rotate(dr.ang);
+      ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 2.5;
+      ctx.fillRect(-38, -14, 76, 28); ctx.strokeRect(-38, -14, 76, 28);
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(28, -5, 4, 0, Math.PI * 2); ctx.arc(28, 5, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    for (const cl of akazaClones) {
+      drawCharacter(cl.x, cl.y, { alpha: 0.65, facing: cl.facing, shirt: '#e2e8f0', jacket: '#db2777', hair: '#f472b6', aura: '#38bdf8' });
+    }
+    for (const ai of afterimages) {
+      drawCharacter(ai.x, ai.y, { z: ai.z, facing: ai.facing, alpha: (ai.life / ai.maxLife) * 0.42, shirt: ai.color, jacket: ai.color, hair: ai.color });
+    }
+
+    if (hc && hc.id === 'levi' && state.leviWireTimer > 0) {
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(state.x, state.y - 14 - state.jumpZ); ctx.lineTo(state.leviWireX, state.leviWireY); ctx.stroke();
+    }
+
+    if (hc && hc.id === 'gyomei' && state.gyomeiSpinActive) {
+      ctx.save(); ctx.translate(state.x, state.y - 14 - state.jumpZ);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, 0, 142, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.45)'; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.arc(0, 0, 142, state.gyomeiSpinAng, state.gyomeiSpinAng + 1.8); ctx.stroke();
+      const bx = Math.cos(state.gyomeiSpinAng) * 142, by = Math.sin(state.gyomeiSpinAng) * 142;
+      ctx.fillStyle = '#475569'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    if (state.inCar && !isInside) {
+      const v = getActiveVehicle();
+      ctx.save(); ctx.translate(state.x, state.y); ctx.rotate(state.facing);
+      ctx.fillStyle = v ? v.color : '#38bdf8'; ctx.fillRect(-24, -13, 48, 26);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-8, -10, 18, 20);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(21, -10, 4, 6); ctx.fillRect(21, 4, 4, 6);
+      ctx.restore();
+    } else {
+      const out = OUTFIT_STYLES.find(o => o.id === state.outfitId) || OUTFIT_STYLES[0];
+      const hr = HAIR_STYLES.find(h => h.id === state.hairId) || HAIR_STYLES[0];
+      const isHant = !!(hc && hc.id === 'zohakuten' && state.hantenguForm);
+      drawCharacter(state.x, state.y, {
+        scale: isHant ? 0.68 : 1.0, z: state.jumpZ, facing: state.facing, walkPhase: state.walkPhase,
+        shirt: isHant ? '#7c3aed' : (hc ? hc.shirt : out.shirt),
+        jacket: isHant ? '#3b0764' : (hc ? hc.haori : out.jacket),
+        pants: out.pants, hair: isHant ? '#cbd5e1' : (hc ? hc.hair : hr.color),
+        aura: isHant ? '#a855f7' : (hc ? hc.aura : null),
+        hasDrums: !!(hc && hc.id === 'zohakuten' && !isHant),
+        weaponColor: hc ? hc.aura : (getCurWeapon().cat === 'sword' ? '#38bdf8' : null),
+        longSword: !!(hc && hc.id === 'kokushibo' && state.kokushiboLongSword),
+        hasGun: !hc && (getCurWeapon().cat === 'gun' || getCurWeapon().cat === 'heavy'),
+        label: isHant ? '👹 한텐구 본체(생존!)' : (hc ? hc.name : null),
+        labelColor: isHant ? '#e879f9' : '#fef08a'
+      });
+    }
+
+    for (const o of purpleOrbs) {
+      if (o.inside !== isInside) continue;
+      ctx.fillStyle = 'rgba(168, 85, 247, 0.55)'; ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    for (const b of bullets) {
+      if (b.inside !== isInside) continue;
+      ctx.strokeStyle = b.kind === 'ice_shard' ? '#67e8f9' : (b.kind === 'zoha_bolt' ? '#facc15' : (b.kind === 'heavy' ? '#fb923c' : (b.fromPlayer ? '#fde047' : '#f43f5e')));
+      ctx.lineWidth = b.kind === 'heavy' || b.kind === 'tank_shell' ? 5.5 : 3;
+      ctx.beginPath(); ctx.moveTo(b.px, b.py); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (const s of slashes) {
+      ctx.save(); ctx.globalAlpha = clamp(s.life / s.maxLife, 0, 1);
+      ctx.strokeStyle = s.color; ctx.lineWidth = s.thick;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, s.ang - s.wide / 2, s.ang + s.wide / 2); ctx.stroke();
+      ctx.restore();
+    }
+    for (const ss of spaceSlashes) {
+      ctx.save(); ctx.globalAlpha = clamp(ss.life / ss.maxLife, 0, 1);
+      ctx.strokeStyle = ss.color; ctx.lineWidth = ss.width;
+      ctx.beginPath(); ctx.moveTo(ss.x1, ss.y1); ctx.lineTo(ss.x2, ss.y2); ctx.stroke();
+      ctx.restore();
+    }
+    for (const cr of crescentFX) {
+      ctx.save(); ctx.globalAlpha = clamp(cr.life / cr.maxLife, 0, 1);
+      ctx.strokeStyle = cr.color; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(cr.x, cr.y, cr.r, cr.ang - 0.9, cr.ang + 0.9); ctx.stroke();
+      ctx.restore();
+    }
+    for (const tf of tentacleFX) {
+      ctx.save(); ctx.globalAlpha = clamp(tf.life / tf.maxLife, 0, 1);
+      ctx.strokeStyle = tf.isThorn ? '#be123c' : '#f43f5e'; ctx.lineWidth = tf.isThorn ? 7 : 4.5;
+      ctx.beginPath(); ctx.moveTo(tf.x1, tf.y1); ctx.lineTo(tf.x2, tf.y2); ctx.stroke();
+      ctx.restore();
+    }
+    for (const sw of shockwaves) {
+      ctx.save(); ctx.globalAlpha = clamp(sw.life / sw.maxLife, 0, 1);
+      ctx.strokeStyle = sw.color; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of particles) {
+      ctx.fillStyle = p.color; ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    for (const f of floats) {
+      ctx.save(); ctx.globalAlpha = clamp(f.life / f.maxLife, 0, 1);
+      ctx.font = `900 ${f.size}px Malgun Gothic`; ctx.textAlign = 'center';
+      ctx.fillStyle = '#000'; ctx.fillText(f.txt, f.x + 1, f.y + 1);
+      ctx.fillStyle = f.color; ctx.fillText(f.txt, f.x, f.y);
+      ctx.restore();
+    }
+  }
+
+  function drawGame() {
+    if (state.inside && state.interior) { drawInterior(); return; }
+
+    const w = canvas.width, h = canvas.height, zoom = state.zoom || 1.0;
+    const camX = state.x + (state.shake > 0 ? rand(-state.shake, state.shake) : 0);
+    const camY = state.y + (state.shake > 0 ? rand(-state.shake, state.shake) : 0);
+    const viewW = w / zoom, viewH = h / zoom;
+    const left = camX - viewW / 2 - 120, right = camX + viewW / 2 + 120;
+    const top = camY - viewH / 2 - 120, bottom = camY + viewH / 2 + 120;
+    const nightAlpha = isNightCrimeTime() ? 0.42 : (state.timeMin >= 1080 || state.timeMin < 420 ? 0.22 : 0);
+
+    const curZ = getZoneAt(camX, camY);
+    ctx.fillStyle = state.worldMode === 'island' || state.worldMode === 'village' ? '#0c4a6e' : (state.worldMode === 'defense' ? '#1e293b' : curZ.ground);
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-camX, -camY);
+
+    if (state.worldMode === 'island' || state.worldMode === 'village') {
+      const r = state.worldMode === 'island' ? ISLAND_R : VILLAGE_R;
+      ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(0, 0, r - 38, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#78350f'; ctx.fillRect(-34, r - 60, 68, 52);
+      if (state.worldMode === 'island') {
+        for (const n of islandNodes) if (n.hp > 0) {
+          ctx.fillStyle = n.kind === 'wood' ? '#15803d' : '#64748b';
+          ctx.beginPath(); ctx.arc(n.x, n.y, 18, 0, Math.PI * 2); ctx.fill();
+        }
+        for (const cab of state.islandCabins || []) {
+          ctx.fillStyle = '#78350f'; ctx.fillRect(cab.x, cab.y, cab.w, cab.h);
+          ctx.strokeStyle = '#fde68a'; ctx.strokeRect(cab.x, cab.y, cab.w, cab.h);
+        }
+      } else {
+        for (const vn of villageNpcs) drawCharacter(vn.x, vn.y, { facing: vn.facing, shirt: vn.shirt, jacket: vn.jacket, hair: vn.hair });
+      }
+      drawPlayerAndFX(false);
+      ctx.restore();
+      return;
+    }
+
+    if (state.worldMode === 'defense') {
+      ctx.fillStyle = '#111827'; ctx.fillRect(-DEFENSE_W / 2, -DEFENSE_H / 2, DEFENSE_W, DEFENSE_H);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.strokeRect(-DEFENSE_W / 2, -DEFENSE_H / 2, DEFENSE_W, DEFENSE_H);
+      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Malgun Gothic'; ctx.textAlign = 'center'; ctx.fillText('CORE', 0, 4);
+      for (const wl of defenseWalls) { ctx.fillStyle = '#64748b'; ctx.fillRect(wl.x, wl.y, wl.w, wl.h); }
+      for (const tu of defenseTurrets) { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(tu.x, tu.y, 14, 0, Math.PI * 2); ctx.fill(); }
+      for (const mn of defenseMines) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(mn.x, mn.y, 7, 0, Math.PI * 2); ctx.fill(); }
+      for (const e of enemies) drawCharacter(e.x, e.y, { facing: e.facing, walkPhase: e.walkPhase, shirt: e.shirt, jacket: e.jacket, hp: e.hp, maxHp: e.maxHp, hitFlash: e.hitFlash });
+      drawPlayerAndFX(false);
+      ctx.restore();
+      return;
+    }
+
+    // 1) 도로 격자
+    const cMin = Math.floor(left / CHUNK_SIZE), cMax = Math.floor(right / CHUNK_SIZE);
+    const rMin = Math.floor(top / CHUNK_SIZE), rMax = Math.floor(bottom / CHUNK_SIZE);
+    for (let cx = cMin; cx <= cMax; cx++) {
+      for (let cy = rMin; cy <= rMax; cy++) {
+        const x0 = cx * CHUNK_SIZE, y0 = cy * CHUNK_SIZE;
+        const cz = getZoneAt(x0 + CHUNK_SIZE / 2, y0 + CHUNK_SIZE / 2);
+        if (cz.id !== 'mountain') {
+          const rw = cz.id === 'downtown' ? ROAD_W_DT : ROAD_W;
+          ctx.fillStyle = cz.sidewalk;
+          ctx.fillRect(x0 - rw / 2 - SIDEWALK_W, y0, rw + SIDEWALK_W * 2, CHUNK_SIZE);
+          ctx.fillRect(x0, y0 - rw / 2 - SIDEWALK_W, CHUNK_SIZE, rw + SIDEWALK_W * 2);
+          ctx.fillStyle = cz.road;
+          ctx.fillRect(x0 - rw / 2, y0, rw, CHUNK_SIZE);
+          ctx.fillRect(x0, y0 - rw / 2, CHUNK_SIZE, rw);
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)'; ctx.lineWidth = 2; ctx.setLineDash([18, 16]);
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + CHUNK_SIZE); ctx.moveTo(x0, y0); ctx.lineTo(x0 + CHUNK_SIZE, y0); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+    }
+
+    // 2) 지형 & 도로 크레이터
+    for (const t of TERRAINS) {
+      if (t.x + t.w < left || t.x > right || t.y + t.h < top || t.y > bottom) continue;
+      ctx.fillStyle = t.kind === 'lake' ? '#0284c7' : (t.kind === 'park' ? '#14532d' : (t.kind === 'soccer' ? '#15803d' : (t.kind === 'basketball' ? '#9a3412' : (t.kind === 'fortress_parking' ? '#271418' : '#1e293b'))));
+      ctx.fillRect(t.x, t.y, t.w, t.h);
+      ctx.strokeStyle = t.isFinalFortress ? '#facc15' : 'rgba(255,255,255,0.2)'; ctx.lineWidth = 2;
+      ctx.strokeRect(t.x, t.y, t.w, t.h);
+      if (t.name) { ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = 'bold 11px Malgun Gothic'; ctx.textAlign = 'center'; ctx.fillText(t.name, t.x + t.w / 2, t.y + 18); }
+    }
+    for (const rc of roadCraters) {
+      if (rc.x + rc.r < left || rc.x - rc.r > right || rc.y + rc.r < top || rc.y - rc.r > bottom) continue;
+      ctx.fillStyle = rc.isSinkhole ? '#020617' : '#1c1917';
+      ctx.beginPath(); ctx.arc(rc.x, rc.y, rc.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#78716c'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+
+    // 3) 청크 장식 건물 & 자연물
+    for (let cx = cMin; cx <= cMax; cx++) {
+      for (let cy = rMin; cy <= rMax; cy++) {
+        const cd = getChunkData(cx, cy);
+        for (const b of cd.buildings) {
+          if (b.x + b.w < left || b.x > right || b.y + b.h < top || b.y > bottom) continue;
+          drawBuilding(b, nightAlpha);
+        }
+        for (const p of cd.props) {
+          if (p.x < left || p.x > right || p.y < top || p.y > bottom) continue;
+          if ((p.kind === 'tree' || p.kind === 'pine') && brokenTreesMap[`${Math.round(p.x)}_${Math.round(p.y)}`]) continue;
+          if (p.kind === 'rock') {
+            const s = (p.scale || 1) * 16;
+            ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(p.x, p.y, s, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(p.x - s * 0.25, p.y - s * 0.25, s * 0.55, 0, Math.PI * 2); ctx.fill();
+          } else if (p.kind === 'pine' || p.kind === 'tree') {
+            ctx.fillStyle = p.kind === 'pine' ? '#14532d' : '#15803d';
+            ctx.beginPath(); ctx.arc(p.x, p.y - 6, (p.scale || 1) * 15, 0, Math.PI * 2); ctx.fill();
+          } else if (p.kind === 'lamp') {
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(p.x - 2, p.y - 16, 4, 16);
+            if (nightAlpha > 0.15) { ctx.fillStyle = 'rgba(253,224,71,0.35)'; ctx.beginPath(); ctx.arc(p.x, p.y - 16, 18, 0, Math.PI * 2); ctx.fill(); }
+          }
+        }
+      }
+    }
+
+    // 4) 핵심 건물 · 커스텀 건물 · 바리케이드 · 정류장 · 택시 승하차 마커
+    for (const b of getAllBuildings()) {
+      if (b.x + b.w < left || b.x > right || b.y + b.h < top || b.y > bottom) continue;
+      drawBuilding(b, nightAlpha);
+    }
+    for (const br of BARRICADES) {
+      const bds = state.districtState[br.districtId];
+      if (bds && bds.conquered) continue;
+      if (br.x + br.w < left || br.x > right || br.y + br.h < top || br.y > bottom) continue;
+      ctx.fillStyle = br.isHeavyWall ? '#475569' : '#78350f';
+      ctx.fillRect(br.x, br.y, br.w, br.h);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5; ctx.strokeRect(br.x, br.y, br.w, br.h);
+    }
+    for (const bs of BUS_STOPS) {
+      if (bs.x < left || bs.x > right || bs.y < top || bs.y > bottom) continue;
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(bs.x - 16, bs.y - 10, 32, 20);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Malgun Gothic'; ctx.textAlign = 'center'; ctx.fillText('🚌', bs.x, bs.y + 4);
+    }
+    if (state.taxiMission) {
+      const tm = state.taxiMission;
+      const mx = tm.stage === 'pickup' ? tm.pickupX : tm.destX;
+      const my = tm.stage === 'pickup' ? tm.pickupY : tm.destY;
+      ctx.strokeStyle = '#facc15'; ctx.fillStyle = 'rgba(250,204,21,0.22)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(mx, my, 46 + Math.sin(performance.now() * 0.006) * 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px Malgun Gothic'; ctx.textAlign = 'center';
+      ctx.fillText(tm.stage === 'pickup' ? '🚕 승객 탑승' : '🚕 하차 지점', mx, my - 52);
+    }
+
+    // 5) 외곽 험준한 산악 능선 경계
+    drawMountainRidgeBoundary(camX, camY, viewW, viewH);
+
+    // 6) 전차 · 포탑 · 차량 · 잔해
+    for (const tk of TANKS) {
+      if (tk.destroyed || tk.x < left || tk.x > right || tk.y < top || tk.y > bottom) continue;
+      ctx.save(); ctx.translate(tk.x, tk.y);
+      ctx.fillStyle = tk.hitFlash > 0 ? '#fff' : '#3f6212'; ctx.fillRect(-30, -20, 60, 40);
+      ctx.rotate(tk.turretAng); ctx.fillStyle = '#1e293b'; ctx.fillRect(-10, -10, 22, 20); ctx.fillRect(10, -4, 30, 8);
+      ctx.restore();
+    }
+    for (const ft of FORT_TURRETS) {
+      if (ft.destroyed || ft.x < left || ft.x > right || ft.y < top || ft.y > bottom) continue;
+      ctx.save(); ctx.translate(ft.x, ft.y);
+      ctx.fillStyle = ft.hitFlash > 0 ? '#fff' : '#450a0a'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(ft.ang); ctx.fillStyle = '#f43f5e'; ctx.fillRect(0, -4, 24, 8);
+      ctx.restore();
+    }
+    for (const tc of trafficCars) {
+      if (tc.x < left || tc.x > right || tc.y < top || tc.y > bottom) continue;
+      ctx.save(); ctx.translate(tc.x, tc.y); ctx.rotate(tc.ang);
+      ctx.fillStyle = tc.color; ctx.fillRect(tc.isBus ? -32 : -20, -11, tc.isBus ? 64 : 40, 22);
+      ctx.restore();
+    }
+    for (const fc of flyingCars) {
+      ctx.save(); ctx.translate(fc.x, fc.y - fc.z); ctx.rotate(fc.rot);
+      ctx.fillStyle = fc.color; ctx.fillRect(-20, -11, 40, 22);
+      ctx.restore();
+    }
+    for (const db of debris) {
+      ctx.save(); ctx.translate(db.x, db.y - db.z); ctx.rotate(db.rot);
+      ctx.fillStyle = db.color; ctx.fillRect(-db.w / 2, -db.h / 2, db.w, db.h);
+      ctx.restore();
+    }
+
+    // 7) NPC · 적 · 플레이어
+    for (const c of citizens) {
+      if (c.x < left || c.x > right || c.y < top || c.y > bottom) continue;
+      if (c.downed) { ctx.fillStyle = '#64748b'; ctx.fillRect(c.x - 10, c.y - 4, 20, 8); continue; }
+      drawCharacter(c.x, c.y, { facing: c.facing, walkPhase: c.walkPhase, shirt: c.shirt, jacket: c.jacket, hair: c.hair, speech: c.speech, speechTimer: c.speechTimer, label: c.scoutable ? '⭐ 영입가능' : null, labelColor: '#fde047' });
+    }
+    for (const rw of rebuildWorkers) {
+      if (rw.x < left || rw.x > right || rw.y < top || rw.y > bottom) continue;
+      drawCharacter(rw.x, rw.y, { shirt: '#facc15', jacket: '#ea580c', hair: '#facc15', label: '👷 복구중', labelColor: '#fde047' });
+    }
+    for (const a of getActiveAllies()) {
+      drawCharacter(a.x, a.y, { facing: a.facing, walkPhase: a.walkPhase, shirt: a.shirt || '#34d399', jacket: a.jacket || '#065f46', aura: a.isDemon ? '#f43f5e' : '#34d399', label: a.name, labelColor: a.isDemon ? '#fda4af' : '#a7f3d0' });
+    }
+    for (const p of policeUnits) {
+      drawCharacter(p.x, p.y, { facing: p.facing, shirt: '#38bdf8', jacket: '#1e3a8a', hasGun: true, label: '🚔 경찰', labelColor: '#93c5fd' });
+    }
+    for (const dr of defenseDrones) {
+      if (dr.x < left || dr.x > right || dr.y < top || dr.y > bottom) continue;
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(dr.x, dr.y - 24, 7, 0, Math.PI * 2); ctx.fill();
+      if (dr.laserTimer > 0) { ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dr.x, dr.y - 24); ctx.lineTo(dr.tx, dr.ty); ctx.stroke(); }
+    }
+    for (const e of enemies) {
+      if (e.inside || e.x < left || e.x > right || e.y < top || e.y > bottom) continue;
+      drawCharacter(e.x, e.y, {
+        facing: e.facing, walkPhase: e.walkPhase, shirt: e.shirt, jacket: e.jacket, hair: e.hair, shades: e.shades, hasGun: e.hasGun,
+        hp: e.hp, maxHp: e.maxHp, hitFlash: e.hitFlash, shieldTimer: e.shieldTimer, isBoss: e.isExoBoss || e.isBounty,
+        label: e.isExoBoss || e.isBounty ? e.bossName : (e.faction === 'collector' ? '⚠️ 추심원' : (e.isForestOrg ? '🌲 숲 조직' : null)),
+        labelColor: e.isExoBoss ? '#fda4af' : (e.isBounty ? '#fde047' : '#fca5a5'),
+        speech: e.speech, speechTimer: e.speechTimer
+      });
+    }
+
+    if (state.buildPreview) {
+      const bp = state.buildPreview;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+      ctx.fillRect(bp.x, bp.y, bp.w, bp.h); ctx.strokeRect(bp.x, bp.y, bp.w, bp.h);
+    }
+    for (const az of artilleryZones) {
+      ctx.strokeStyle = '#ef4444'; ctx.fillStyle = 'rgba(239,68,68,0.2)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(az.x, az.y, az.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    drawPlayerAndFX(false);
+    ctx.restore();
+
+    // 8) 화면 오버레이 (밤 · 날씨 · 피격/섬광 · 내비 화살표)
+    if (nightAlpha > 0) { ctx.fillStyle = `rgba(4, 10, 26, ${nightAlpha})`; ctx.fillRect(0, 0, w, h); }
+    if (state.weather === 'rain' || state.weather === 'snow') {
+      ctx.fillStyle = state.weather === 'rain' ? 'rgba(147,197,253,0.45)' : 'rgba(255,255,255,0.65)';
+      for (const d of weatherDrops) {
+        d.y = (d.y + d.vy * 0.016) % h; d.x = (d.x + d.vx * 0.016 + w) % w;
+        if (state.weather === 'rain') ctx.fillRect(d.x, d.y, 1.5, 10);
+        else { ctx.beginPath(); ctx.arc(d.x, d.y, d.sz * 0.7, 0, Math.PI * 2); ctx.fill(); }
+      }
+    }
+    if (state.screenFlash > 0) { ctx.fillStyle = `rgba(220,38,38,${state.screenFlash * 0.5})`; ctx.fillRect(0, 0, w, h); }
+    if (state.whiteFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${state.whiteFlash})`; ctx.fillRect(0, 0, w, h); }
+
+    if (state.navTarget) {
+      const ang = Math.atan2(state.navTarget.y - state.y, state.navTarget.x - state.x);
+      const dM = Math.round(dist(state.x, state.y, state.navTarget.x, state.navTarget.y) / PX_PER_METER);
+      const ax = w / 2 + Math.cos(ang) * 76, ay = h / 2 + Math.sin(ang) * 76;
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-8, -7); ctx.lineTo(-4, 0); ctx.lineTo(-8, 7); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 11px Malgun Gothic'; ctx.textAlign = 'center';
+      ctx.fillText(`${dM}m`, ax, ay + 18);
+    }
+  }
+
+  // === 미니맵 & 전체 지도 ===
+  function drawMinimap() {
+    mmCtx.fillStyle = '#070b14'; mmCtx.fillRect(0, 0, 86, 64);
+    const sc = 86 / (WORLD_RADIUS * 2.15), cx = 43, cy = 32;
+    mmCtx.strokeStyle = '#64748b'; mmCtx.lineWidth = 1.5;
+    mmCtx.beginPath(); mmCtx.arc(cx, cy, RIDGE_WALL_R * sc, 0, Math.PI * 2); mmCtx.stroke();
+    for (const d of DISTRICTS) {
+      const ds = state.districtState[d.id];
+      mmCtx.fillStyle = ds && ds.conquered ? '#34d399' : (d.isFinal ? '#facc15' : '#ef4444');
+      mmCtx.fillRect(cx + d.fortressX * sc - 1, cy + d.fortressY * sc - 1, d.isFinal ? 3.5 : 2, d.isFinal ? 3.5 : 2);
+    }
+    mmCtx.fillStyle = '#38bdf8';
+    mmCtx.beginPath(); mmCtx.arc(cx + state.x * sc, cy + state.y * sc, 2.8, 0, Math.PI * 2); mmCtx.fill();
+  }
+
+  function openWorldMap() {
+    state.worldMapOpen = true;
+    document.getElementById('worldmap-backdrop').style.display = 'flex';
+    const leg = document.getElementById('worldmap-legend');
+    let html = `<div class="leg-item" onclick="setWorldNav(-290,-155,'내 아지트')"><span class="leg-dot" style="background:#38bdf8"></span><b>🏠 내 아지트 (안전구역)</b></div>`;
+    html += `<div class="leg-item" onclick="setWorldNav(635,-315,'네온 그랜드 카지노')"><span class="leg-dot" style="background:#e879f9"></span><b>🎰 네온 그랜드 카지노</b></div>`;
+    html += `<div class="leg-item" onclick="setWorldNav(0,-13370,'56구역 산악 최종 요새')"><span class="leg-dot" style="background:#facc15"></span><b>🏯 56구역 산악 최종 요새</b></div>`;
+    for (const d of DISTRICTS.slice(0, 12)) {
+      const conq = state.districtState[d.id] && state.districtState[d.id].conquered;
+      html += `<div class="leg-item" onclick="setWorldNav(${d.fortressX},${d.fortressY + 120},'${d.name}')"><span class="leg-dot" style="background:${conq ? '#34d399' : '#ef4444'}"></span><span>${d.name}</span></div>`;
+    }
+    leg.innerHTML = html;
+    drawWorldMap();
+  }
+  function closeWorldMap() {
+    state.worldMapOpen = false;
+    document.getElementById('worldmap-backdrop').style.display = 'none';
+  }
+  function setWorldNav(x, y, name) {
+    state.navTarget = { x, y, name };
+    closeWorldMap();
+    showToast(`🧭 [${name}] 내비게이션 설정 완료!`);
+  }
+  function drawWorldMap() {
+    const rect = wmCanvas.parentElement.getBoundingClientRect();
+    wmCanvas.width = Math.max(260, rect.width - 235);
+    wmCanvas.height = Math.max(240, rect.height);
+    const w = wmCanvas.width, h = wmCanvas.height;
+    const sc = Math.min(w, h) / (WORLD_RADIUS * 2.15), cx = w / 2, cy = h / 2;
+
+    wmCtx.fillStyle = '#070b14'; wmCtx.fillRect(0, 0, w, h);
+    const ringCols = ['#1e293b', '#1e3a8a', '#3f3834', '#14532d'];
+    [15450, 11200, 7600, 3600].forEach((r, idx) => {
+      wmCtx.fillStyle = ringCols[3 - idx];
+      wmCtx.beginPath(); wmCtx.arc(cx, cy, r * sc, 0, Math.PI * 2); wmCtx.fill();
+    });
+    wmCtx.strokeStyle = '#94a3b8'; wmCtx.lineWidth = 3;
+    wmCtx.beginPath(); wmCtx.arc(cx, cy, RIDGE_WALL_R * sc, 0, Math.PI * 2); wmCtx.stroke();
+
+    for (const d of DISTRICTS) {
+      const conq = state.districtState[d.id] && state.districtState[d.id].conquered;
+      wmCtx.fillStyle = conq ? '#34d399' : (d.isFinal ? '#facc15' : '#ef4444');
+      wmCtx.beginPath(); wmCtx.arc(cx + d.fortressX * sc, cy + d.fortressY * sc, d.isFinal ? 6 : 3.2, 0, Math.PI * 2); wmCtx.fill();
+    }
+    wmCtx.fillStyle = '#38bdf8'; wmCtx.strokeStyle = '#fff'; wmCtx.lineWidth = 2;
+    wmCtx.beginPath(); wmCtx.arc(cx + state.x * sc, cy + state.y * sc, 5, 0, Math.PI * 2); wmCtx.fill(); wmCtx.stroke();
+    document.getElementById('wm-pos-info').textContent = `${Math.round(state.x / PX_PER_METER)}m, ${Math.round(state.y / PX_PER_METER)}m`;
+  }
+  // === 풀 카지노 6종 시스템 (바카라 · 사다리 · 블랙잭 · 하이로우 · 슬롯 · 사채) ===
+  const CARD_SUITS = [
+    { s: '♠', red: false }, { s: '♥', red: true },
+    { s: '♦', red: true }, { s: '♣', red: false }
+  ];
+  const CARD_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+  function drawTrumpCard() {
+    const suit = pick(CARD_SUITS);
+    const rank = pick(CARD_RANKS);
+    return { s: suit.s, red: suit.red, r: rank };
+  }
+
+  function renderCardHtml(c, hidden = false) {
+    if (hidden) return `<div class="bj-card back">★</div>`;
+    return `<div class="bj-card ${c.red ? 'red' : ''}"><span>${c.r}</span><span style="font-size:16px;text-align:center">${c.s}</span></div>`;
+  }
+
+  function cardLabel(num) {
+    if (num === 1) return 'A';
+    if (num === 11) return 'J';
+    if (num === 12) return 'Q';
+    if (num === 13) return 'K';
+    return String(num);
+  }
+
+  function setCasinoTab(tab) {
+    state.casinoTab = tab;
+    openModal('casino_games');
+  }
+
+  // 1) 신규: 네온 바카라 (빠른 템포 + 연승 보너스)
+  function calcBacScore(hand) {
+    let sum = 0;
+    for (const c of hand) {
+      if (c.r === 'A') sum += 1;
+      else if (['10', 'J', 'Q', 'K'].includes(c.r)) sum += 0;
+      else sum += parseInt(c.r, 10);
+    }
+    return sum % 10;
+  }
+
+  function playBaccarat(side, bet) {
+    if (bet === 'all') bet = Math.max(0, state.money);
+    if (bet <= 0 || state.money < bet) return showToast(`💸 베팅금($${bet.toLocaleString()})이 부족합니다!`);
+    state.money -= bet;
+
+    const pHand = [drawTrumpCard(), drawTrumpCard()];
+    const bHand = [drawTrumpCard(), drawTrumpCard()];
+    let pSc = calcBacScore(pHand), bSc = calcBacScore(bHand);
+
+    // 내추럴(8~9)이 아니면 간소화 3번째 카드 규칙 적용
+    if (pSc < 8 && bSc < 8) {
+      if (pSc <= 5) { pHand.push(drawTrumpCard()); pSc = calcBacScore(pHand); }
+      if (bSc <= 5) { bHand.push(drawTrumpCard()); bSc = calcBacScore(bHand); }
+    }
+
+    const winner = pSc > bSc ? 'player' : (bSc > pSc ? 'banker' : 'tie');
+    state.bacPlayer = pHand;
+    state.bacBanker = bHand;
+    state.bacWinner = winner;
+
+    if (side === winner) {
+      state.bacStreak = (state.bacStreak || 0) + 1;
+      const baseMult = winner === 'tie' ? 8.0 : (winner === 'banker' ? 1.95 : 2.0);
+      const streakBonus = Math.min(0.6, (state.bacStreak - 1) * 0.12);
+      const winAmt = Math.round(bet * (baseMult + streakBonus));
+      state.money += winAmt;
+      const wName = winner === 'player' ? '플레이어' : (winner === 'banker' ? '뱅커' : '타이');
+      state.bacMsg = `🔥 ${wName} 적중! (${pSc} vs ${bSc}) +$${winAmt.toLocaleString()}${state.bacStreak >= 2 ? ` [${state.bacStreak}연승 보너스!]` : ''}`;
+      showToast(`🃏 바카라 적중! +$${winAmt.toLocaleString()}`);
+    } else if (winner === 'tie' && side !== 'tie') {
+      state.money += bet;
+      state.bacMsg = `🤝 타이(${pSc} vs ${bSc}) 발생! 베팅금 $${bet.toLocaleString()} 원금 반환`;
+    } else {
+      state.bacStreak = 0;
+      const wName = winner === 'player' ? '플레이어' : (winner === 'banker' ? '뱅커' : '타이');
+      state.bacMsg = `💸 ${wName} 승 (${pSc} vs ${bSc})... -$${bet.toLocaleString()} (한 판 더?)`;
+    }
+    saveGame();
+    openModal('casino_games');
+  }
+
+  // 2) 신규: 네온 사다리타기 (출발선 1~4 선택 · 랜덤 가로줄 SVG · 고배당 리스크)
+  const LADDER_PRIZES = [
+    { label: '💀 꽝', mult: 0, color: '#ef4444' },
+    { label: '✨ 1.5x', mult: 1.5, color: '#38bdf8' },
+    { label: '💎 2.2x', mult: 2.2, color: '#c084fc' },
+    { label: '👑 3.5x', mult: 3.5, color: '#facc15' }
+  ];
+
+  function selectLadderLane(lane) {
+    state.ladderPick = lane;
+    openModal('casino_games');
+  }
+
+  function playNeonLadder(bet) {
+    if (bet === 'all') bet = Math.max(0, state.money);
+    if (bet <= 0 || state.money < bet) return showToast(`💸 베팅금($${bet.toLocaleString()})이 부족합니다!`);
+    state.money -= bet;
+
+    // 4개 레인(0~3), 6개 높이 행에 겹치지 않는 랜덤 가로줄 생성
+    const rungs = [];
+    for (let row = 0; row < 6; row++) {
+      let lastCol = -2;
+      for (let col = 0; col < 3; col++) {
+        if (col > lastCol + 1 && Math.random() < 0.48) {
+          rungs.push({ row, col });
+          lastCol = col;
+        }
+      }
+    }
+
+    // 하단 배당 칸 셔플
+    const prizes = [...LADDER_PRIZES].sort(() => Math.random() - 0.5);
+
+    // 선택 출발선에서 사다리 경로 추적
+    let cur = clamp(state.ladderPick || 0, 0, 3);
+    const path = [{ col: cur, y: 18 }];
+    for (let row = 0; row < 6; row++) {
+      const ry = 34 + row * 18;
+      path.push({ col: cur, y: ry });
+      const goRight = rungs.find(r => r.row === row && r.col === cur);
+      const goLeft = rungs.find(r => r.row === row && r.col === cur - 1);
+      if (goRight) { cur++; path.push({ col: cur, y: ry }); }
+      else if (goLeft) { cur--; path.push({ col: cur, y: ry }); }
+    }
+    path.push({ col: cur, y: 138 });
+
+    const landed = prizes[cur];
+    state.ladderRungs = rungs;
+    state.ladderPath = path;
+    state.ladderResult = { prizes, endCol: cur, landed };
+
+    if (landed.mult > 0) {
+      state.ladderStreak = (state.ladderStreak || 0) + 1;
+      const bonus = Math.min(0.5, (state.ladderStreak - 1) * 0.1);
+      const winAmt = Math.round(bet * (landed.mult + bonus));
+      state.money += winAmt;
+      state.ladderMsg = `🎉 ${state.ladderPick + 1}번 ➔ [${landed.label}] 당첨! +$${winAmt.toLocaleString()}${state.ladderStreak >= 2 ? ` (${state.ladderStreak}연승!)` : ''}`;
+      showToast(`🪜 사다리 ${landed.label} 당첨! +$${winAmt.toLocaleString()}`);
+    } else {
+      state.ladderStreak = 0;
+      state.ladderMsg = `💀 ${state.ladderPick + 1}번 ➔ 꽝... -$${bet.toLocaleString()} (이번엔 옆 줄이 3.5x였는데!)`;
+    }
+    saveGame();
+    openModal('casino_games');
+  }
+
+  function renderLadderSvg() {
+    const xs = [46, 128, 212, 294];
+    const rungs = state.ladderRungs || [];
+    const path = state.ladderPath || [];
+    const res = state.ladderResult;
+    const prizes = res ? res.prizes : LADDER_PRIZES;
+
+    let svg = `<svg class="ladder-svg" viewBox="0 0 340 156">`;
+    // 세로 기둥 4개
+    for (let i = 0; i < 4; i++) {
+      const sel = (state.ladderPick || 0) === i;
+      svg += `<line x1="${xs[i]}" y1="18" x2="${xs[i]}" y2="136" stroke="${sel ? '#38bdf8' : '#475569'}" stroke-width="${sel ? 3.2 : 2}" />`;
+      svg += `<text x="${xs[i]}" y="13" fill="${sel ? '#fde047' : '#94a3b8'}" font-size="11" font-weight="900" text-anchor="middle">${i + 1}번</text>`;
+    }
+    // 가로줄
+    for (const r of rungs) {
+      const y = 34 + r.row * 18;
+      svg += `<line x1="${xs[r.col]}" y1="${y}" x2="${xs[r.col + 1]}" y2="${y}" stroke="#64748b" stroke-width="2.2" />`;
+    }
+    // 당첨 추적 네온 경로
+    if (path.length > 1) {
+      const pts = path.map(p => `${xs[p.col]},${p.y}`).join(' ');
+      svg += `<polyline points="${pts}" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />`;
+    }
+    // 하단 결과 칸
+    for (let i = 0; i < 4; i++) {
+      const p = prizes[i];
+      const hit = res && res.endCol === i;
+      svg += `<text x="${xs[i]}" y="151" fill="${hit ? '#fef08a' : p.color}" font-size="${hit ? 11.5 : 10}" font-weight="900" text-anchor="middle">${p.label}</text>`;
+    }
+    svg += `</svg>`;
+    return svg;
+  }
+
+  // 3) 복구: 블랙잭 (히트 · 스탠드 · 더블다운)
+  function calcBjScore(hand) {
+    let sum = 0, aces = 0;
+    for (const c of hand || []) {
+      if (c.r === 'A') { sum += 11; aces++; }
+      else if (['J', 'Q', 'K'].includes(c.r)) sum += 10;
+      else sum += parseInt(c.r, 10);
+    }
+    while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+    return sum;
+  }
+
+  function startBlackjack(bet) {
+    if (state.money < bet) return showToast(`💸 베팅금($${bet.toLocaleString()}) 부족!`);
+    state.money -= bet;
+    state.bjBet = bet;
+    state.bjPlayer = [drawTrumpCard(), drawTrumpCard()];
+    state.bjDealer = [drawTrumpCard(), drawTrumpCard()];
+    if (calcBjScore(state.bjPlayer) === 21) {
+      const win = Math.round(bet * 2.5);
+      state.money += win;
+      state.bjStatus = 'idle';
+      state.bjMsg = `🎉 BLACKJACK!! +$${win.toLocaleString()} 즉시 승리!`;
+      state.bjBet = 0;
+    } else {
+      state.bjStatus = 'playing';
+      state.bjMsg = '히트(1장 더) · 스탠드(승부) · 더블다운(2배) 선택!';
+    }
+    saveGame();
+    openModal('casino_games');
+  }
+
+  function bjHit() {
+    if (state.bjStatus !== 'playing') return;
+    state.bjPlayer.push(drawTrumpCard());
+    const ps = calcBjScore(state.bjPlayer);
+    if (ps > 21) {
+      state.bjStatus = 'idle';
+      state.bjMsg = `💥 버스트 (${ps}점)! 딜러 승리`;
+      state.bjBet = 0;
+    } else if (ps === 21) {
+      return bjStand();
+    }
+    saveGame();
+    openModal('casino_games');
+  }
+
+  function bjDouble() {
+    if (state.bjStatus !== 'playing' || state.bjPlayer.length !== 2 || state.money < state.bjBet) return;
+    state.money -= state.bjBet;
+    state.bjBet *= 2;
+    state.bjPlayer.push(drawTrumpCard());
+    const ps = calcBjScore(state.bjPlayer);
+    if (ps > 21) {
+      state.bjStatus = 'idle';
+      state.bjMsg = `💥 더블다운 버스트 (${ps}점)!`;
+      state.bjBet = 0;
+      saveGame();
+      openModal('casino_games');
+    } else {
+      bjStand();
+    }
+  }
+
+  function bjStand() {
+    if (state.bjStatus !== 'playing') return;
+    while (calcBjScore(state.bjDealer) < 17) state.bjDealer.push(drawTrumpCard());
+    const ps = calcBjScore(state.bjPlayer), ds = calcBjScore(state.bjDealer);
+    state.bjStatus = 'idle';
+    if (ds > 21 || ps > ds) {
+      const win = state.bjBet * 2;
+      state.money += win;
+      state.bjMsg = `🏆 승리! (나 ${ps} vs 딜러 ${ds}) +$${win.toLocaleString()}`;
+    } else if (ps === ds) {
+      state.money += state.bjBet;
+      state.bjMsg = `🤝 무승부 (나 ${ps} vs 딜러 ${ds}) · 원금 반환`;
+    } else {
+      state.bjMsg = `💸 패배... (나 ${ps} vs 딜러 ${ds})`;
+    }
+    state.bjBet = 0;
+    saveGame();
+    openModal('casino_games');
+  }
+
+  // 4) 복구: 하이로우 & 슬롯머신 & 사채
+  function startHiLow(bet) {
+    if (state.money < bet) return showToast('💸 자금이 부족합니다!');
+    state.money -= bet;
+    state.hilowCard = Math.floor(Math.random() * 13) + 1;
+    state.hilowPot = bet;
+    saveGame();
+    openModal('casino_games');
+  }
+
+  function playHiLowGuess(dir) {
+    const prev = state.hilowCard, next = Math.floor(Math.random() * 13) + 1;
+    state.hilowCard = next;
+    if ((dir === 'high' && next > prev) || (dir === 'low' && next < prev)) {
+      state.hilowPot = Math.round(state.hilowPot * 1.65);
+      showToast(`🔥 적중! 적립금 $${state.hilowPot.toLocaleString()}`);
+    } else {
+      state.hilowPot = 0;
+      showToast(`💸 빗나감! (${cardLabel(prev)} ➔ ${cardLabel(next)})`);
+    }
+    saveGame();
+    openModal('casino_games');
+  }
+
+  function cashOutHiLow() {
+    if (state.hilowPot <= 0) return;
+    const gain = state.hilowPot;
+    state.money += gain;
+    state.hilowPot = 0;
+    showToast(`💰 하이로우 정산 +$${gain.toLocaleString()}`);
+    saveGame();
+    openModal('casino_games');
+  }
+
+  function spinCasinoSlots(bet) {
+    if (state.money < bet) return showToast('💸 베팅금 부족!');
+    state.money -= bet;
+    const syms = ['🍒', '🍋', '💎', '7️⃣', '⭐'];
+    const r = [pick(syms), pick(syms), pick(syms)];
+    state.slotReels = r;
+    if (r[0] === r[1] && r[1] === r[2]) {
+      const win = bet * 8;
+      state.money += win;
+      state.slotMsg = `💎 JACKPOT!! +$${win.toLocaleString()}`;
+      showToast(`🎰 슬롯 잭팟!! +$${win.toLocaleString()}`);
+    } else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) {
+      const win = Math.round(bet * 1.7);
+      state.money += win;
+      state.slotMsg = `✨ 2연속 당첨! +$${win.toLocaleString()}`;
+    } else {
+      state.slotMsg = `💸 꽝... -$${bet.toLocaleString()}`;
+    }
+    saveGame();
+    openModal('casino_games');
+  }
+
+  function takeLoan(amt) {
+    if (isDebtOverdue()) return showToast('⚠️ 연체 상태에서는 추가 대출이 차단됩니다!');
+    if ((state.debt || 0) + amt > 25000) return showToast('⚠️ 사채 한도($25,000)를 초과할 수 없습니다.');
+    state.money += amt;
+    state.debt = (state.debt || 0) + Math.round(amt * 1.15);
+    if (!state.debtDueDay || state.debtDueDay <= state.day) state.debtDueDay = state.day + 4;
+    showToast(`💸 사채 $${amt.toLocaleString()} 대출! (만기: ${state.debtDueDay}일차)`);
+    saveGame();
+    openModal('casino_games');
+  }
+
+  function repayLoan(amt) {
+    if ((state.debt || 0) <= 0) return showToast('상환할 사채가 없습니다.');
+    const pay = Math.min(state.debt, amt, state.money);
+    if (pay <= 0) return showToast('💸 보유 자금이 부족합니다!');
+    state.money -= pay;
+    state.debt -= pay;
+    if (state.debt <= 0) { state.debt = 0; state.debtDueDay = 0; showToast('✅ 사채를 전액 상환했습니다!'); }
+    else showToast(`💳 사채 $${pay.toLocaleString()} 상환 (남은 부채: $${state.debt.toLocaleString()})`);
+    saveGame();
+    openModal('casino_games');
+  }
+
+  // 카지노 6종 통합 모달 본문 렌더러
+  function renderCasinoModalBody() {
+    const tab = state.casinoTab || 'baccarat';
+    const overdue = isDebtOverdue();
+    let h = `<div class="tag-row">
+      <div class="info-chip">보유금: <b style="color:#fbbf24">$${state.money.toLocaleString()}</b></div>
+      <div class="info-chip">사채: <b style="color:#f87171">$${(state.debt || 0).toLocaleString()}</b>${state.debt > 0 ? ` (${state.debtDueDay}일 만기)` : ''}</div>
+    </div>`;
+
+    h += `<div class="tab-bar">
+      <button class="tab-btn ${tab === 'baccarat' ? 'active' : ''}" onclick="setCasinoTab('baccarat')">🃏 바카라</button>
+      <button class="tab-btn ${tab === 'ladder' ? 'active' : ''}" onclick="setCasinoTab('ladder')">🪜 사다리</button>
+      <button class="tab-btn ${tab === 'blackjack' ? 'active' : ''}" onclick="setCasinoTab('blackjack')">♠️ 블랙잭</button>
+      <button class="tab-btn ${tab === 'hilow' ? 'active' : ''}" onclick="setCasinoTab('hilow')">🔼 하이로우</button>
+      <button class="tab-btn ${tab === 'slots' ? 'active' : ''}" onclick="setCasinoTab('slots')">🎰 슬롯</button>
+      <button class="tab-btn ${tab === 'finance' ? 'active' : ''}" onclick="setCasinoTab('finance')">💸 사채</button>
+    </div>`;
+
+    if (tab === 'baccarat') {
+      const pSc = state.bacPlayer.length ? calcBacScore(state.bacPlayer) : '-';
+      const bSc = state.bacBanker.length ? calcBacScore(state.bacBanker) : '-';
+      h += `<div class="casino-stage baccarat">
+        ${state.bacStreak >= 2 ? `<div class="streak-badge">🔥 ${state.bacStreak}연승 진행중! (+${Math.min(60, (state.bacStreak - 1) * 12)}% 보너스)</div>` : ''}
+        <div class="bac-grid">
+          <div class="bac-box ${state.bacWinner === 'player' ? 'win' : ''}">
+            <div class="bj-side-lbl" style="color:#7dd3fc">🔵 PLAYER (${pSc})</div>
+            <div class="bj-hand-row">${state.bacPlayer.map(c => renderCardHtml(c)).join('') || '<span style="color:#94a3b8;font-size:10px;align-self:center">대기중</span>'}</div>
+          </div>
+          <div class="bac-box ${state.bacWinner === 'banker' ? 'win' : ''}">
+            <div class="bj-side-lbl" style="color:#fda4af">🔴 BANKER (${bSc})</div>
+            <div class="bj-hand-row">${state.bacBanker.map(c => renderCardHtml(c)).join('') || '<span style="color:#94a3b8;font-size:10px;align-self:center">대기중</span>'}</div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;font-weight:900;color:#fef08a;margin-bottom:8px">${state.bacMsg}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px">
+          <button class="m-btn" onclick="playBaccarat('player',200)">🔵 P $200</button>
+          <button class="m-btn purple" onclick="playBaccarat('tie',200)">🟢 TIE(8x) $200</button>
+          <button class="m-btn red" onclick="playBaccarat('banker',200)">🔴 B $200</button>
+          <button class="m-btn" onclick="playBaccarat('player',1000)">🔵 P $1,000</button>
+          <button class="m-btn amber" onclick="playBaccarat('player','all')">🔥 P 올인</button>
+          <button class="m-btn red" onclick="playBaccarat('banker',1000)">🔴 B $1,000</button>
+        </div>
+      </div>`;
+    } else if (tab === 'ladder') {
+      h += `<div class="casino-stage ladder">
+        ${state.ladderStreak >= 2 ? `<div class="streak-badge">⚡ 사다리 ${state.ladderStreak}연승!</div>` : ''}
+        <div class="ladder-picks">
+          ${[0, 1, 2, 3].map(i => `<button class="tab-btn ${(state.ladderPick || 0) === i ? 'active' : ''}" onclick="selectLadderLane(${i})">${i + 1}번 출발</button>`).join('')}
+        </div>
+        ${renderLadderSvg()}
+        <div style="font-size:11.5px;font-weight:900;color:#fef08a;margin:6px 0">${state.ladderMsg}</div>
+        <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap">
+          <button class="m-btn green" onclick="playNeonLadder(150)">$150 도전</button>
+          <button class="m-btn amber" onclick="playNeonLadder(500)">$500 도전</button>
+          <button class="m-btn red" onclick="playNeonLadder(2000)">$2,000 고배당</button>
+          <button class="m-btn purple" onclick="playNeonLadder('all')">🔥 올인</button>
+        </div>
+      </div>`;
+    } else if (tab === 'blackjack') {
+      const playing = state.bjStatus === 'playing';
+      const pScore = calcBjScore(state.bjPlayer);
+      const dVis = playing && state.bjDealer.length ? `${calcBjScore([state.bjDealer[0]])} + ?` : calcBjScore(state.bjDealer);
+      h += `<div class="casino-stage">
+        <div class="bj-side-lbl">🎩 딜러 · 점수: <b style="color:#fff">${state.bjDealer.length ? dVis : '-'}</b></div>
+        <div class="bj-hand-row">${(state.bjDealer || []).map((c, i) => renderCardHtml(c, playing && i === 1)).join('') || '<span style="color:#86efac;font-size:11px;align-self:center">딜러 대기 중</span>'}</div>
+        <div class="bj-side-lbl">🧑 나 · 점수: <b style="color:#fde047">${state.bjPlayer.length ? pScore : '-'}</b>${state.bjBet > 0 ? ` · 베팅 $${state.bjBet.toLocaleString()}` : ''}</div>
+        <div class="bj-hand-row">${(state.bjPlayer || []).map(c => renderCardHtml(c, false)).join('') || '<span style="color:#86efac;font-size:11px;align-self:center">아래에서 베팅 후 시작하세요</span>'}</div>
+        <div style="font-size:11.5px;font-weight:900;color:#fef08a;margin-bottom:8px">${state.bjMsg}</div>
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+          ${playing
+            ? `<button class="m-btn green" onclick="bjHit()">🃏 히트</button><button class="m-btn amber" onclick="bjStand()">✋ 스탠드</button>${state.bjPlayer.length === 2 && state.money >= state.bjBet ? `<button class="m-btn red" onclick="bjDouble()">🔥 더블다운</button>` : ''}`
+            : `<button class="m-btn green" onclick="startBlackjack(200)">$200</button><button class="m-btn amber" onclick="startBlackjack(1000)">$1,000</button><button class="m-btn red" onclick="startBlackjack(5000)">$5,000</button>`}
+        </div>
+      </div>`;
+    } else if (tab === 'hilow') {
+      h += `<div class="casino-stage">
+        <div class="reel-box" style="margin:6px auto">${cardLabel(state.hilowCard)}</div>
+        <div style="color:#fbbf24;font-weight:900;margin-bottom:8px">현재 적립금: $${state.hilowPot.toLocaleString()}</div>
+        ${state.hilowPot > 0
+          ? `<button class="m-btn green" onclick="playHiLowGuess('high')">▲ HIGH</button> <button class="m-btn" onclick="playHiLowGuess('low')">▼ LOW</button> <button class="m-btn amber" onclick="cashOutHiLow()">💰 챙기기</button>`
+          : `<button class="m-btn green" onclick="startHiLow(150)">$150 시작</button> <button class="m-btn amber" onclick="startHiLow(500)">$500 시작</button> <button class="m-btn red" onclick="startHiLow(2000)">$2,000 시작</button>`}
+      </div>`;
+    } else if (tab === 'slots') {
+      h += `<div class="casino-stage">
+        <div class="slot-reels">${(state.slotReels || ['🍒', '💎', '7️⃣']).map(s => `<div class="reel-box">${s}</div>`).join('')}</div>
+        <div style="color:#fde047;font-weight:800;margin-bottom:8px">${state.slotMsg}</div>
+        <button class="m-btn green" onclick="spinCasinoSlots(150)">스핀 $150</button>
+        <button class="m-btn amber" onclick="spinCasinoSlots(500)">스핀 $500</button>
+        <button class="m-btn red" onclick="spinCasinoSlots(2000)">스핀 $2,000</button>
+      </div>`;
+    } else {
+      h += `<div class="card"><div><div class="card-title">💸 사채 대출 (이자 15% · 4일 만기)</div><div class="card-desc">만기 연체 시 사채 추심원이 도시 곳곳에서 습격합니다.</div></div><div style="display:flex;gap:4px"><button class="m-btn ${overdue ? 'gray' : 'red'}" onclick="takeLoan(1000)">+$1,000</button><button class="m-btn ${overdue ? 'gray' : 'red'}" onclick="takeLoan(5000)">+$5,000</button></div></div>`;
+      h += `<div class="card"><div><div class="card-title">💳 사채 상환 (남은 부채: $${(state.debt || 0).toLocaleString()})</div><div class="card-desc">보유 자금으로 사채를 상환합니다.</div></div><div style="display:flex;gap:4px"><button class="m-btn green" onclick="repayLoan(1000)">-$1,000</button><button class="m-btn amber" onclick="repayLoan(999999)">전액 상환</button></div></div>`;
+    }
+    return h;
+  }
+  // === HUD 실시간 갱신 ===
+  function updateHUD() {
+    const hc = getActiveHiddenChar();
+    document.getElementById('ui-lv').textContent = `Lv.${state.lv}/${MAX_LEVEL}`;
+    document.getElementById('ui-money').textContent = `$${state.money.toLocaleString()}`;
+    document.getElementById('ui-tier').textContent = `등급: ${getPlayerTierName()}`;
+    document.getElementById('ui-conq').textContent = `요새 ${countConqueredDistricts()}/56`;
+
+    const rt = getRepTier();
+    const repEl = document.getElementById('ui-rep');
+    repEl.textContent = `${rt.name} (${state.reputation})`;
+    repEl.className = rt.cls;
+
+    document.getElementById('st-vit').textContent = `체${state.vitLv}`;
+    document.getElementById('st-pow').textContent = `힘${state.powLv}`;
+    document.getElementById('st-spd').textContent = `속${state.spdLv}`;
+    document.getElementById('st-tec').textContent = `기${state.tecLv}`;
+
+    document.getElementById('bar-hp').style.width = `${clamp((state.hp / Math.max(1, state.maxHp)) * 100, 0, 100)}%`;
+    document.getElementById('txt-hp').textContent = `${Math.ceil(state.hp)} / ${state.maxHp}`;
+    document.getElementById('bar-st').style.width = `${clamp((state.st / Math.max(1, state.maxSt)) * 100, 0, 100)}%`;
+    document.getElementById('txt-st').textContent = `${Math.ceil(state.st)} / ${state.maxSt}`;
+    const xpPct = clamp((state.xp / Math.max(1, state.xpNeed)) * 100, 0, 100);
+    document.getElementById('bar-xp').style.width = `${xpPct}%`;
+    document.getElementById('txt-xp').textContent = `성장 ${Math.floor(xpPct)}%`;
+
+    document.getElementById('oxy-hp-wrap').style.display = state.inWater ? 'block' : 'none';
+    if (state.inWater) {
+      document.getElementById('bar-oxy').style.width = `${clamp(state.oxy, 0, 100)}%`;
+      document.getElementById('txt-oxy').textContent = `🏊 산소 ${Math.ceil(state.oxy)}%`;
+    }
+
+    const v = getActiveVehicle();
+    document.getElementById('car-hp-wrap').style.display = state.inCar ? 'block' : 'none';
+    document.getElementById('car-fuel-wrap').style.display = (state.inCar && v && v.fuelCap > 0) ? 'block' : 'none';
+    if (state.inCar && v) {
+      document.getElementById('bar-car').style.width = `${clamp((state.carHp / v.hp) * 100, 0, 100)}%`;
+      document.getElementById('txt-car').textContent = `${v.ico} 내구 ${Math.ceil(state.carHp)}/${v.hp}`;
+      if (v.fuelCap > 0) {
+        document.getElementById('bar-fuel').style.width = `${clamp((state.fuel / v.fuelCap) * 100, 0, 100)}%`;
+        document.getElementById('txt-fuel').textContent = `⛽ 연료 ${Math.ceil(state.fuel)}/${v.fuelCap}`;
+      }
+    }
+
+    // 리바이 입체기동장치 가스 게이지
+    const leviWrap = document.getElementById('levi-gas-wrap');
+    if (hc && hc.id === 'levi') {
+      leviWrap.style.display = 'block';
+      if (state.leviGasRecharging) {
+        const pct = clamp(((60 - state.leviGasRechargeTimer) / 60) * 100, 0, 100);
+        document.getElementById('bar-levi-gas').style.width = `${pct}%`;
+        document.getElementById('txt-levi-gas').textContent = `⏳ 가스 완충 대기 ${Math.ceil(state.leviGasRechargeTimer)}s`;
+      } else {
+        const pct = clamp((state.leviGas / state.leviGasMax) * 100, 0, 100);
+        document.getElementById('bar-levi-gas').style.width = `${pct}%`;
+        document.getElementById('txt-levi-gas').textContent = `💨 입체기동 가스 ${state.leviGas.toFixed(1)}s ${state.leviGearActive ? '(가동중)' : '(대기)'}`;
+      }
+    } else leviWrap.style.display = 'none';
+
+    // 조하쿠텐 -> 한텐구 본체 생존 게이지
+    const hantWrap = document.getElementById('hantengu-wrap');
+    if (hc && hc.id === 'zohakuten' && state.hantenguForm) {
+      hantWrap.style.display = 'block';
+      const pct = clamp(((state.hantenguMaxTime - state.hantenguTimer) / state.hantenguMaxTime) * 100, 0, 100);
+      document.getElementById('bar-hantengu').style.width = `${pct}%`;
+      document.getElementById('txt-hantengu').textContent = `👹 한텐구 본체 · 재변신까지 ${Math.ceil(state.hantenguTimer)}s`;
+    } else hantWrap.style.display = 'none';
+
+    const pill = document.getElementById('hidden-char-pill');
+    if (hc) {
+      pill.style.display = 'block';
+      pill.textContent = state.hantenguForm ? '👹 한텐구 본체 (약화 · 사망 주의!)' : `✨ ${hc.name} · ${hc.title}`;
+    } else pill.style.display = 'none';
+
+    const alt = getMountainAltitude(state.x, state.y);
+    const altEl = document.getElementById('ui-alt');
+    altEl.style.display = alt > 0 ? 'block' : 'none';
+    if (alt > 0) altEl.textContent = `🏔️ 산악 고도: ${alt}m`;
+
+    // 좌상단 상태 칩 (최종요새 · 숲조직 · 기업 · 햇빛 · 수배 · 경찰지원 · 택시 · 배달 · 사채 · 현상수배 · 내비)
+    const curZ = getZoneAt(state.x, state.y);
+    document.getElementById('final-fort-chip').style.display = state.worldMode === 'mainland' ? 'inline-flex' : 'none';
+    document.getElementById('forest-org-chip').style.display = curZ.id === 'mountain' ? 'inline-flex' : 'none';
+    document.getElementById('forest-org-chip').textContent = (state.forestOrgStrength ?? 100) > 0 ? `🌲 숲 조직 ${state.forestOrgStrength}%` : '🌲 숲 평온';
+
+    const comp = getCurCompany();
+    const corpChip = document.getElementById('corp-chip');
+    corpChip.style.display = comp ? 'inline-flex' : 'none';
+    if (comp) corpChip.textContent = `${comp.ico} ${getCorpRankName()}`;
+
+    document.getElementById('sunburn-chip').style.display = (hc && hc.sunWeakness && isDaySunTime() && !state.inside && state.weather === 'clear') ? 'inline-flex' : 'none';
+    document.getElementById('wanted-chip').style.display = state.wantedTimer > 0 ? 'inline-flex' : 'none';
+    document.getElementById('wanted-chip').textContent = `🚨 수배 ★${state.wantedLevel} (${Math.ceil(state.wantedTimer)}s)`;
+    document.getElementById('police-support-chip').style.display = (!state.inside && state.wantedTimer <= 0 && getNearbyPoliceHub(state.x, state.y)) ? 'inline-flex' : 'none';
+
+    const taxiEl = document.getElementById('taxi-banner');
+    taxiEl.style.display = state.taxiMission ? 'inline-flex' : 'none';
+    if (state.taxiMission) taxiEl.textContent = state.taxiMission.stage === 'pickup' ? `🚕 탑승: ${state.taxiMission.pickupName}` : `🚕 하차: ${state.taxiMission.destName}`;
+
+    const delEl = document.getElementById('delivery-banner');
+    delEl.style.display = state.delivery ? 'inline-flex' : 'none';
+    if (state.delivery) delEl.textContent = `📦 배달: ${state.delivery.aptName} ${state.delivery.aptRoom}호`;
+
+    const debtEl = document.getElementById('debt-banner');
+    debtEl.style.display = isDebtOverdue() ? 'inline-flex' : 'none';
+    if (isDebtOverdue()) debtEl.textContent = `⚠️ 사채 연체 $${state.debt.toLocaleString()}`;
+
+    const bntEl = document.getElementById('bounty-banner');
+    bntEl.style.display = state.activeBounty ? 'inline-flex' : 'none';
+    if (state.activeBounty) bntEl.textContent = `🎯 ${state.activeBounty.name}`;
+
+    document.getElementById('nav-banner').style.display = state.navTarget ? 'inline-flex' : 'none';
+    if (state.navTarget) document.getElementById('nav-banner-txt').textContent = `🧭 ${state.navTarget.name}`;
+
+    // 상단 중앙 배너 & 보스/특수모드 HUD
+    const nt = document.getElementById('news-ticker');
+    nt.style.display = state.newsTimer > 0 ? 'block' : 'none';
+    if (state.newsTimer > 0) nt.textContent = state.newsText;
+
+    const eb = document.getElementById('encounter-banner');
+    eb.style.display = state.encounterBannerTimer > 0 ? 'block' : 'none';
+    if (state.encounterBannerTimer > 0) eb.textContent = state.encounterBannerText;
+
+    const mk = document.getElementById('multikill-banner');
+    mk.style.display = state.multiKillCount >= 2 ? 'block' : 'none';
+    if (state.multiKillCount >= 2) mk.textContent = `🔥 ${state.multiKillCount} COMBO KILL!`;
+
+    const invEl = document.getElementById('invasion-banner');
+    invEl.style.display = state.activeInvasion ? 'block' : 'none';
+    if (state.activeInvasion) invEl.textContent = `🚨 [${state.activeInvasion.name}] 침공 발생! 남은 적 ${state.activeInvasion.enemiesLeft}명 (클릭 출동)`;
+
+    const boss = enemies.find(e => e.isExoBoss && e.inside === !!state.inside && e.hp > 0);
+    const bHud = document.getElementById('boss-hud');
+    bHud.style.display = boss ? 'block' : 'none';
+    if (boss) {
+      bHud.classList.toggle('enraged', !!boss.isEnraged);
+      document.getElementById('boss-name-txt').textContent = boss.bossName;
+      document.getElementById('boss-phase-txt').textContent = boss.shieldTimer > 0 ? '🛡️ 실드' : 'BOSS';
+      document.getElementById('boss-bar-fill').style.width = `${clamp((boss.hp / boss.maxHp) * 100, 0, 100)}%`;
+      document.getElementById('boss-bar-txt').textContent = `${Math.ceil(boss.hp).toLocaleString()} / ${boss.maxHp.toLocaleString()}`;
+    }
+
+    document.getElementById('defense-hud').style.display = (state.worldMode === 'defense' && state.defenseState) ? 'flex' : 'none';
+    if (state.worldMode === 'defense' && state.defenseState) {
+      const ds = state.defenseState;
+      document.getElementById('def-wave-txt').textContent = `🛡️ WAVE ${ds.wave}`;
+      document.getElementById('def-pt-txt').textContent = `⚡ ${ds.points} PT`;
+      document.getElementById('def-core-fill').style.width = `${clamp((ds.coreHp / ds.maxCoreHp) * 100, 0, 100)}%`;
+      document.getElementById('def-core-txt').textContent = `기지 코어 ${Math.ceil(ds.coreHp)} / ${ds.maxCoreHp}`;
+    }
+    document.getElementById('island-hud').style.display = state.worldMode === 'island' ? 'flex' : 'none';
+    if (state.worldMode === 'island') {
+      document.getElementById('isl-wood-txt').textContent = `🪵 목재 ${state.islandWood}`;
+      document.getElementById('isl-stone-txt').textContent = `🪨 석재 ${state.islandStone}`;
+    }
+    document.getElementById('village-hud').style.display = state.worldMode === 'village' ? 'flex' : 'none';
+
+    // 우상단 시간 · 구역 · 공격모드 · 좌표
+    const hh = String(Math.floor(state.timeMin / 60)).padStart(2, '0');
+    const mm = String(Math.floor(state.timeMin % 60)).padStart(2, '0');
+    const wIco = state.weather === 'rain' ? '🌧️ 비' : (state.weather === 'snow' ? '❄️ 눈' : (isNightCrimeTime() ? '🌙 밤' : '☀️ 맑음'));
+    document.getElementById('time-line').textContent = `${state.day}일차 · ${hh}:${mm} · ${wIco}`;
+    document.getElementById('ui-zone').textContent = state.inside ? (state.aptRoom ? `${state.inside.name} ${state.aptRoom}호` : state.inside.name) : (state.worldMode === 'mainland' ? curZ.name : state.worldMode.toUpperCase());
+    const stPill = document.getElementById('ui-combat');
+    if (isInSafeHub(state.x, state.y) && !state.inside) { stPill.textContent = '🛡️ 안전구역'; stPill.className = 'status-pill pill-safe'; }
+    else if (enemies.some(e => e.aggro && e.inside === !!state.inside)) { stPill.textContent = '⚔️ 교전중'; stPill.className = 'status-pill pill-combat'; }
+    else if (curZ.id === 'mountain') { stPill.textContent = '🏔️ 산악지대'; stPill.className = 'status-pill pill-forest'; }
+    else { stPill.textContent = '🏙️ 일반구역'; stPill.className = 'status-pill pill-safe'; }
+    document.getElementById('coord-txt').textContent = `${Math.round(state.x / PX_PER_METER)}m, ${Math.round(state.y / PX_PER_METER)}m`;
+
+    const atkBtn = document.getElementById('btn-atk-mode');
+    atkBtn.textContent = state.attackMode ? '🔥 공격' : '🛡️ 일반';
+    atkBtn.classList.toggle('outlaw', !!state.attackMode);
+
+    // 상호작용 · 대화 버튼
+    const it = getNearestInteractable();
+    const ib = document.getElementById('interact-btn');
+    ib.style.display = it ? 'block' : 'none';
+    if (it) ib.textContent = it.label;
+
+    const nearCit = !state.inside && state.worldMode === 'mainland' && citizens.some(c => !c.downed && dist(state.x, state.y, c.x, c.y) < 75);
+    document.getElementById('talk-btn').style.display = nearCit ? 'block' : 'none';
+    document.getElementById('custom-interior-bar').style.display = (state.inside && state.inside.custom) ? 'flex' : 'none';
+
+    // 하단 무기 & 4슬롯 스킬바 (모든 히든 캐릭터 4슬롯 통일)
+    const w = getCurWeapon();
+    document.getElementById('slot-w-ico').textContent = hc ? hc.weaponIco : w.ico;
+    document.getElementById('slot-w-name').textContent = hc ? hc.weaponName : w.name;
+    document.getElementById('sk3-btn').style.display = hc ? 'flex' : 'none';
+
+    for (let i = 0; i < 4; i++) {
+      const btn = document.getElementById(`sk${i}-btn`);
+      const ico = document.getElementById(`sk${i}-ico`);
+      const nm = document.getElementById(`sk${i}-name`);
+      const cdEl = document.getElementById(`sk${i}-cd`);
+      if (!btn) continue;
+
+      let sk = null, isToggleOn = false;
+      if (hc) {
+        sk = hc.skills[i] || null;
+        if (hc.id === 'yoriichi' && i === 2 && state.yoriichi13Active) isToggleOn = true;
+        if (hc.id === 'muzan' && i === 1 && state.muzanTentacleActive) isToggleOn = true;
+        if (hc.id === 'kokushibo' && i === 1 && state.kokushiboLongSword) isToggleOn = true;
+        if (hc.id === 'gyomei' && i === 0 && state.gyomeiSpinActive) isToggleOn = true;
+      } else if (i < 3) {
+        sk = SKILLS.find(x => x.id === state.equippedSkills[i]) || null;
+      }
+
+      btn.classList.toggle('empty-slot', !sk);
+      btn.classList.toggle('toggle-on', isToggleOn);
+      ico.textContent = sk ? sk.ico : '➖';
+      nm.textContent = sk ? sk.name : '빈칸';
+      const cd = state.skillCds[i] || 0;
+      cdEl.style.display = cd > 0 ? 'flex' : 'none';
+      if (cd > 0) cdEl.textContent = cd.toFixed(1);
+    }
+
+    // 액션 패드 상태
+    const carBtn = document.getElementById('btn-car');
+    carBtn.style.display = (!state.inside && state.worldMode === 'mainland' && v) ? 'flex' : 'none';
+    carBtn.innerHTML = state.inCar ? '🚶<br>하차' : `${v ? v.ico : '🚗'}<br>탑승`;
+
+    const pasBtn = document.getElementById('btn-hidden-passive');
+    pasBtn.style.display = (hc && hc.hasPassiveToggle) ? 'flex' : 'none';
+    if (hc && hc.hasPassiveToggle) {
+      if (hc.id === 'gojo') { pasBtn.innerHTML = '♾️<br>무하한'; pasBtn.classList.toggle('on', !!state.gojoInfinityOn); }
+      else if (hc.id === 'toji') { pasBtn.innerHTML = state.tojiWeapon === 'spear' ? '🔱<br>천역모' : '🗡️<br>석혼도'; pasBtn.classList.add('on'); }
+      else if (hc.id === 'levi') { pasBtn.innerHTML = '💨<br>기동'; pasBtn.classList.toggle('on', !!state.leviGearActive); }
+    }
+    document.getElementById('btn-rct-heal').style.display = (hc && hc.hasRctHeal) ? 'flex' : 'none';
+
+    const dBtn = document.getElementById('btn-dash');
+    dBtn.classList.toggle('active', hc ? state.hiddenDashStage === 1 : !!state.dashing);
+    dBtn.classList.toggle('mach', !!(hc && state.hiddenDashStage === 2));
+    dBtn.innerHTML = hc ? (state.hiddenDashStage === 2 ? '🔥<br>마하' : (state.hiddenDashStage === 1 ? '⚡<br>초속' : '🚶<br>속도')) : '⚡<br>질주';
+  }
+
+  // === 통합 모달 시스템 ===
+  function openModal(type, arg = null) {
+    const bd = document.getElementById('modal-backdrop');
+    const title = document.getElementById('modal-title');
+    const body = document.getElementById('modal-body');
+    bd.style.display = 'flex';
+    body.innerHTML = '';
+
+    if (type === 'casino_games' || type === 'casino') {
+      title.textContent = '🎰 네온 그랜드 카지노 (6종 풀 스위트)';
+      body.innerHTML = renderCasinoModalBody();
+    } else if (type === 'hidden_code') {
+      title.textContent = '✨ 히든 캐릭터 11종 선택창';
+      let html = '';
+      if (!state.hiddenUnlocked) {
+        html += `<div class="card"><div><div class="card-title">🔐 통합 히든 코드 입력</div><div class="card-desc">코드를 입력하면 검귀·주술계(8종), 판타지계(2종), 초인계(1종) 총 11종이 해금됩니다.</div></div></div>`;
+        html += `<div style="display:flex;gap:6px"><input id="hidden-code-inp" class="code-input" placeholder="통합 코드 입력..." /><button class="m-btn green" onclick="submitHiddenCode()">해금</button></div>`;
+      } else {
+        html += `<div class="card" style="border-color:#38bdf8"><div><div class="card-title">현재 장착: ${state.hiddenChar ? HIDDEN_CHARS[state.hiddenChar].name : '일반 캐릭터'}</div><div class="card-desc">모든 히든 캐릭터는 4슬롯 통일 체계를 사용합니다.</div></div><button class="m-btn gray" onclick="selectHiddenChar(null)">일반 복귀</button></div>`;
+        for (const cat of HIDDEN_CATS) {
+          html += `<div style="font-weight:900;color:#fde047;margin-top:6px;font-size:12px">${cat.name}</div>`;
+          for (const k of Object.keys(HIDDEN_CHARS)) {
+            const c = HIDDEN_CHARS[k];
+            if (c.cat !== cat.id) continue;
+            const active = state.hiddenChar === c.id;
+            html += `<div class="card" style="${active ? 'border-color:#facc15;background:rgba(113,63,18,0.28)' : ''}"><div><div class="card-title">${c.weaponIco} ${c.name} <span style="color:#94a3b8;font-size:10px">(${c.title})</span></div><div class="card-desc">${c.desc}</div></div><button class="m-btn ${active ? 'green' : ''}" onclick="selectHiddenChar('${c.id}')">${active ? '장착중' : '선택'}</button></div>`;
+          }
+        }
+      }
+      body.innerHTML = html;
+    } else if (type === 'weapons' || type === 'weapon_shop') {
+      title.textContent = type === 'weapon_shop' ? '🔫 네온 무기상' : '🎒 보유 무기 교체';
+      body.innerHTML = WEAPONS.map(w => {
+        const owned = state.ownedWeapons.includes(w.id), eq = state.weaponId === w.id, price = getRepPrice(w.price);
+        return `<div class="card"><div><div class="card-title">${w.ico} ${w.name} <span style="color:#fbbf24">공격력 ${w.dmg}</span></div><div class="card-desc">${w.desc}</div></div>${owned ? `<button class="m-btn ${eq ? 'green' : ''}" onclick="equipWeapon('${w.id}')">${eq ? '장착중' : '장착'}</button>` : `<button class="m-btn amber" onclick="buyWeapon('${w.id}',${price})">$${price.toLocaleString()}</button>`}</div>`;
+      }).join('');
+    } else if (type === 'skills') {
+      title.textContent = '⚡ 일반 스킬 세팅 (1~3번 슬롯)';
+      body.innerHTML = SKILLS.map(s => {
+        const owned = state.ownedSkills.includes(s.id), slotIdx = state.equippedSkills.indexOf(s.id);
+        return `<div class="card"><div><div class="card-title">${s.ico} ${s.name} (쿨 ${s.cd}s)</div><div class="card-desc">${s.desc}</div></div>${owned ? `<div style="display:flex;gap:4px">${[0, 1, 2].map(idx => `<button class="m-btn ${slotIdx === idx ? 'green' : 'gray'}" onclick="equipSkillSlot('${s.id}',${idx})">${idx + 1}</button>`).join('')}</div>` : `<button class="m-btn amber" onclick="buySkill('${s.id}')">$${s.price.toLocaleString()}</button>`}</div>`;
+      }).join('');
+    } else if (type === 'train_status') {
+      title.textContent = '🥋 스탯 훈련 & 숙련도';
+      const cost = 120 + state.lv * 18;
+      const stats = [
+        { k: 'vitLv', name: '❤️ 체력 (VIT)', val: state.vitLv },
+        { k: 'powLv', name: '💪 근력 (POW)', val: state.powLv },
+        { k: 'spdLv', name: '⚡ 민첩 (SPD)', val: state.spdLv },
+        { k: 'tecLv', name: '🎯 기술 (TEC)', val: state.tecLv }
+      ];
+      body.innerHTML = stats.map(st => `<div class="card"><div><div class="card-title">${st.name} Lv.${st.val}</div><div class="card-desc">훈련 시 능력치 영구 상승 및 경험치 획득</div></div><button class="m-btn green" onclick="trainStat('${st.k}',${cost})">훈련 ($${cost})</button></div>`).join('');
+    } else if (type === 'car_dealer') {
+      title.textContent = '🏎️ 네온 모터스 (차량 · 택시 · 주유)';
+      let html = `<div class="card"><div><div class="card-title">⛽ 차량 연료 완충 & 수리</div><div class="card-desc">보유 차량 내구도 및 연료를 100% 복구합니다.</div></div><button class="m-btn green" onclick="refuelVehicle()">$120</button></div>`;
+      for (const v of VEHICLES) {
+        const owned = state.ownedVehicles.includes(v.id), eq = state.vehicleId === v.id;
+        html += `<div class="card"><div><div class="card-title">${v.ico} ${v.name} (속도 ${v.speed} · 내구 ${v.hp})</div></div>${owned ? `<button class="m-btn ${eq ? 'green' : ''}" onclick="selectVehicle('${v.id}')">${eq ? '장착중' : '선택'}</button>` : `<button class="m-btn amber" onclick="buyVehicle('${v.id}')">$${v.price.toLocaleString()}</button>`}</div>`;
+      }
+      body.innerHTML = html;
+    } else if (type === 'corp_career') {
+      title.textContent = '💼 4대 대기업 입사 · 진급 시스템';
+      const comp = getCurCompany();
+      let html = '';
+      if (comp) {
+        const rIdx = getCorpRankIdx(), pay = Math.round(comp.basePay * (1 + rIdx * 0.35));
+        html += `<div class="card" style="border-color:#60a5fa"><div><div class="card-title">${comp.ico} ${comp.name} · 직급: <span style="color:#fde047">${getCorpRankName()}</span></div><div class="card-desc">누적 근무 ${state.companyWorkedDays}일 · 일급 $${pay.toLocaleString()} · 암살 표적 위험 ${Math.round(getCorporateTargetRisk() * 100)}%</div></div><div style="display:flex;gap:4px"><button class="m-btn green" onclick="workAtCompany()">출근하기</button><button class="m-btn gray" onclick="quitCompany()">퇴사</button></div></div>`;
+      }
+      for (const c of COMPANIES) {
+        if (comp && comp.id === c.id) continue;
+        html += `<div class="card"><div><div class="card-title">${c.ico} ${c.name} (기본급 $${c.basePay})</div><div class="card-desc">${c.desc}</div></div><button class="m-btn" onclick="joinCompany('${c.id}')">입사 지원</button></div>`;
+      }
+      body.innerHTML = html;
+    } else if (type === 'taxi_delivery') {
+      title.textContent = '🚕 택시 콜 · 📦 아파트 배달 대행';
+      let html = `<div class="tag-row"><div class="info-chip">택시 완료: <b>${state.taxiTripsDone || 0}회</b></div><div class="info-chip">배달 완료: <b>${state.deliveriesDone || 0}회</b></div></div>`;
+      html += state.taxiMission
+        ? `<div class="card" style="border-color:#facc15"><div><div class="card-title">🚕 진행 중: ${state.taxiMission.stage === 'pickup' ? state.taxiMission.pickupName + ' 탑승 대기' : state.taxiMission.destName + ' 이동 중'}</div><div class="card-desc">차량에 탑승해 목적지 노란 원에 진입하면 자동 완료됩니다.</div></div><button class="m-btn red" onclick="cancelTaxiMission()">취소</button></div>`
+        : `<div class="card"><div><div class="card-title">🚕 택시 승객 콜 수락</div><div class="card-desc">차량 보유 시 수락 가능 · 장거리일수록 요금 상승 + 민첩 성장</div></div><button class="m-btn amber" onclick="startTaxiMission()">콜 받기</button></div>`;
+      html += state.delivery
+        ? `<div class="card" style="border-color:#38bdf8"><div><div class="card-title">📦 진행 중: ${state.delivery.aptName} ${state.delivery.aptRoom}호</div><div class="card-desc">아파트에 들어가 엘리베이터로 해당 층에 올라가 문 앞 [E]를 누르세요.</div></div><button class="m-btn red" onclick="cancelDeliveryMission()">취소</button></div>`
+        : `<div class="card"><div><div class="card-title">📦 아파트 배달 미션 수락</div><div class="card-desc">리버뷰 아파트 단지로 음식을 배달하고 수당과 민첩 스탯을 얻습니다.</div></div><button class="m-btn green" onclick="startDeliveryMission()">배달 시작</button></div>`;
+      body.innerHTML = html;
+    } else if (type === 'apt_elevator' && state.inside) {
+      title.textContent = `🛗 ${state.inside.name} 엘리베이터`;
+      const maxF = state.inside.maxAptFloor || 6;
+      body.innerHTML = `<div class="floor-grid">${Array.from({ length: maxF }, (_, i) => {
+        const f = maxF - i;
+        return `<button class="floor-btn ${state.aptFloor === f ? 'cur' : ''}" onclick="goAptFloor(${f})">${f}층</button>`;
+      }).join('')}</div>`;
+    } else if (type === 'apt_door_menu' && arg) {
+      const price = 4500 + (parseInt(arg.room, 10) || 100) * 5;
+      title.textContent = `🚪 ${arg.b.name} ${arg.room}호`;
+      body.innerHTML = `
+        <div class="card"><div><div class="card-title">🏠 이 호수 매입 ($${price.toLocaleString()})</div><div class="card-desc">내 집으로 등록해 언제든 무료 휴식·저장이 가능합니다.</div></div><button class="m-btn green" onclick="buyAptRoom(state.inside,'${arg.room}',${price})">매입</button></div>
+        <div class="card"><div><div class="card-title">🔔 초인종 누르고 도망가기 (벨튀)</div><div class="card-desc">장난으로 초인종을 누릅니다. (평판 -3)</div></div><button class="m-btn amber" onclick="ringAptBellPrank(state.inside,'${arg.room}')">벨튀!</button></div>`;
+    } else if (type === 'internet_chat') {
+      title.textContent = '💬 네온 단톡방 · 🎯 현상수배 의뢰';
+      const msgs = (state.chatLog || []).map(m => `<div class="chat-msg ${m.sys ? 'sys' : ''}">${m.sys ? '📢 ' : '🧑 '}${m.text}</div>`).join('');
+      body.innerHTML = `
+        <div class="chat-box">${msgs}</div>
+        <div style="display:flex;gap:5px"><input id="chat-inp" class="code-input" placeholder="단톡방에 메시지 입력..." /><button class="m-btn" onclick="sendChatMsg()">전송</button></div>
+        <div class="card" style="border-color:#ef4444"><div><div class="card-title">🎯 현상수배 범죄자 토벌 의뢰</div><div class="card-desc">${state.activeBounty ? `진행 중: ${state.activeBounty.name} (보상 $${state.activeBounty.reward.toLocaleString()})` : '도시 외곽에 출몰한 수배범을 처치하고 현상금과 평판을 얻습니다.'}</div></div><button class="m-btn red" onclick="closeModal();spawnBountyTarget()">${state.activeBounty ? '진행중' : '의뢰 수락'}</button></div>`;
+    } else if (type === 'internet_notes') {
+      title.textContent = '📱 네온 스마트폰 (메모 · 주식 · 가차)';
+      let html = `<textarea id="note-ta" class="note-textarea">${state.notesText || ''}</textarea><button class="m-btn green" onclick="saveNotesText()">💾 메모 저장</button>`;
+      html += `<div style="font-weight:900;color:#38bdf8;margin-top:4px">📈 실시간 주식</div>`;
+      for (const def of STOCKS_DEF) {
+        const st = state.stocks[def.id];
+        html += `<div class="stock-card"><div class="stock-head"><b>${def.name} (${st.shares}주)</b><span class="${st.price >= st.prev ? 'stock-price-up' : 'stock-price-dn'}">$${st.price}</span></div><div class="stock-actions"><button class="m-btn green" onclick="tradeStock('${def.id}',1)">1주 매수</button><button class="m-btn red" onclick="tradeStock('${def.id}',-1)">1주 매도</button></div></div>`;
+      }
+      html += `<button class="m-btn amber" style="width:100%" onclick="rollGacha()">🎁 행운의 네온 가차 ($200)</button>`;
+      body.innerHTML = html;
+    } else if (type === 'subway' || type === 'bus_stop') {
+      const mode = type === 'subway' ? 'subway' : 'bus';
+      title.textContent = mode === 'subway' ? '🚇 지하철 빠른 이동 ($40 · 환승무료)' : '🚌 시내버스 노선 이동 ($25 · 환승무료)';
+      const targets = mode === 'subway'
+        ? BUILDINGS.filter(b => b.type === 'subway').map(b => ({ name: b.name, x: b.x + b.w / 2, y: b.y + b.h + 32, fee: 40, ico: '🚇' }))
+        : BUS_STOPS.map(bs => ({ name: bs.name, x: bs.x, y: bs.y + 24, fee: 25, ico: '🚌' }));
+      body.innerHTML = targets.map(t => `<div class="card"><div><div class="card-title">${t.ico} ${t.name}</div></div><button class="m-btn" onclick="travelToPoint(${t.x},${t.y},'${t.name}',${t.fee},'${t.ico}','${mode}')">이동 ($${t.fee})</button></div>`).join('');
+    } else if (type === 'hospital') {
+      title.textContent = '🏥 중앙 병원';
+      body.innerHTML = `<div class="card"><div><div class="card-title">💉 응급 완전 치료 ($80)</div><div class="card-desc">체력과 스태미나를 100% 회복합니다.</div></div><button class="m-btn green" onclick="if(state.money>=80){state.money-=80;state.hp=state.maxHp;state.st=state.maxSt;closeModal();showToast('💉 완전 회복 완료!');}else showToast('💸 $80 필요');">치료</button></div>`;
+    } else if (type === 'port_travel') {
+      title.textContent = '🚢 남부 여객선 터미널';
+      body.innerHTML = `<div class="card"><div><div class="card-title">🏝️ 외딴섬 생존 탐험</div><div class="card-desc">목재·석재를 채집해 통나무집을 지을 수 있습니다.</div></div><button class="m-btn green" onclick="enterIslandMode('island')">출항</button></div><div class="card"><div><div class="card-title">🏡 큰 섬 평화 휴양 마을</div><div class="card-desc">전투가 없는 평화로운 휴양지입니다.</div></div><button class="m-btn" onclick="enterIslandMode('village')">출항</button></div>`;
+    } else if (type === 'airport_defense') {
+      title.textContent = '✈️ 네온 국제공항 — 기지 방어전';
+      body.innerHTML = `<div class="card"><div><div class="card-title">🛡️ 공항 코어 방어전 (최고 기록: Wave ${state.defenseBestWave || 0})</div><div class="card-desc">벽·포탑·지뢰를 설치하며 몰려오는 테러 웨이브를 막아내세요!</div></div><button class="m-btn red" onclick="startDefenseMode()">출격</button></div>`;
+    } else if (type === 'hotel') {
+      title.textContent = '🏨 스카이 럭셔리 호텔';
+      body.innerHTML = `<div class="card"><div><div class="card-title">✨ 스위트룸 숙박 ($350)</div><div class="card-desc">체력 100% 회복 + 5분간 최대 체력/스태미나 25% 증가 버프</div></div><button class="m-btn amber" onclick="if(state.money>=350){state.money-=350;state.hotelBuff={timer:300};recalcStats(true);closeModal();showToast('🏨 스위트룸 휴식 & 버프 적용!');}else showToast('💸 $350 필요');">숙박</button></div>`;
+    } else if (type === 'part_time_job') {
+      const b = arg || { name: '동네 가게', jobPay: 240 };
+      title.textContent = `💼 ${b.name} 아르바이트`;
+      body.innerHTML = `<div class="card"><div><div class="card-title">📋 단기 아르바이트 (+$${b.jobPay || 240})</div><div class="card-desc">평판과 생활비를 안정적으로 벌 수 있습니다.</div></div><button class="m-btn green" onclick="doQuickWork(${b.jobPay || 240},'${b.name}')">일하기</button></div>`;
+    } else if (type === 'police_station') {
+      title.textContent = '🚔 중앙 경찰서';
+      body.innerHTML = `<div class="card"><div><div class="card-title">🤝 경찰 기동대 지원 호출</div><div class="card-desc">수배 중이 아닐 때 경찰 기동대 3명을 즉시 소환합니다.</div></div><button class="m-btn" onclick="closeModal();requestPoliceSupport()">호출</button></div>`;
+    } else if (type === 'security_hub' && arg) {
+      const ds = state.districtState[arg.districtId] || (state.districtState[arg.districtId] = { conquered: true, securityLv: 0 });
+      title.textContent = `🛡️ ${arg.name} 치안 본부`;
+      const next = SECURITY_HUB_LEVELS[ds.securityLv || 0];
+      body.innerHTML = next
+        ? `<div class="card"><div><div class="card-title">${next.ico} Lv.${next.lv} ${next.name} 업그레이드</div><div class="card-desc">방위 드론 ${next.drones}대 · 일일 수익 +$${next.income}</div></div><button class="m-btn green" onclick="upgradeSecurityHub('${arg.districtId}')">$${next.cost.toLocaleString()}</button></div>`
+        : `<div class="card"><div><div class="card-title">🏛️ 최고 등급 치안 본부 가동 중!</div></div></div>`;
+    } else if (type === 'build_menu') {
+      title.textContent = '🏗️ 건축 · 부동산';
+      body.innerHTML = BUILD_PURPOSES.map((p, idx) => `<div class="card"><div><div class="card-title">${p.ico} ${p.name} ($${p.baseCost.toLocaleString()}~)</div><div class="card-desc">${p.desc}</div></div><button class="m-btn green" onclick="startBuildPreviewByIdx(${idx})">부지 선택</button></div>`).join('');
+    } else if (type === 'allies') {
+      title.textContent = '👥 동료 · 혈귀 관리';
+      const list = [...(state.allies || []), ...(state.demons || [])];
+      body.innerHTML = list.length
+        ? list.map(a => `<div class="card"><div><div class="card-title">${a.isDemon ? '🩸' : '🤝'} ${a.name} (전투력 ${getAllyPower(a)})</div></div><button class="m-btn ${a.active ? 'green' : 'gray'}" onclick="toggleAllyActive(${a.id})">${a.active ? '동행중' : '대기중'}</button></div>`).join('')
+        : `<div class="card"><div><div class="card-title">아직 영입한 동료가 없습니다.</div><div class="card-desc">길거리 ⭐ 영입가능 시민에게 말을 걸거나 무잔의 혈귀화를 사용해 보세요.</div></div></div>`;
+    } else if (type === 'scout_citizen') {
+      title.textContent = '⭐ 길거리 동료 영입';
+      body.innerHTML = `<div class="card"><div><div class="card-title">유능한 시민 전투원 영입 ($500)</div><div class="card-desc">전투 시 플레이어를 따라다니며 함께 싸워줍니다.</div></div><button class="m-btn green" onclick="recruitCitizen()">영입 ($500)</button></div>`;
+    } else if (type === 'interior_deco' && state.inside) {
+      title.textContent = '🛠️ 실내 가구 배치';
+      const items = [{ ico: '🛋️', name: '소파', cost: 150 }, { ico: '🪴', name: '화분', cost: 80 }, { ico: '🖥️', name: '게이밍 데스크', cost: 260 }, { ico: '☕', name: '커피 머신', cost: 220 }];
+      body.innerHTML = items.map(it => `<div class="card"><div><div class="card-title">${it.ico} ${it.name}</div></div><button class="m-btn green" onclick="placeInteriorDeco('${it.ico}',${it.cost})">배치 ($${it.cost})</button></div>`).join('');
+    } else if (type === 'invasion_response' && state.activeInvasion) {
+      title.textContent = '🚨 긴급 침공 대응 헬기';
+      body.innerHTML = `<div class="card"><div><div class="card-title">[${state.activeInvasion.name}] 즉시 급파</div><div class="card-desc">남은 적 ${state.activeInvasion.enemiesLeft}명을 격퇴하고 보상 +$1,800을 획득하세요.</div></div><button class="m-btn red" onclick="teleportToInvasion()">헬기 출동</button></div>`;
+    } else if (type === 'settings') {
+      title.textContent = '⚙️ 설정 · 3슬롯 세이브 · 버튼 편집';
+      let html = `<button class="m-btn" onclick="closeModal();openLayoutEditor()">🎛️ 터치 버튼 위치/크기 편집</button>`;
+      html += `<button class="m-btn amber" onclick="closeModal();startTutorial()">📖 튜토리얼 다시 보기</button>`;
+      for (let s = 1; s <= 3; s++) {
+        const raw = safeStore.get(getSlotKey(s));
+        let info = '비어 있음';
+        if (raw) { try { const p = JSON.parse(raw); info = `Lv.${p.lv} · $${(p.money || 0).toLocaleString()} · ${p.day}일차`; } catch {} }
+        html += `<div class="save-slot-card ${state.activeSaveSlot === s ? 'active-slot' : ''}"><div><b>슬롯 ${s}</b><div class="card-desc">${info}</div></div><div style="display:flex;gap:4px"><button class="m-btn green" onclick="saveGameNow(${s});showToast('💾 슬롯 ${s} 저장 완료!');openModal('settings')">저장</button><button class="m-btn" onclick="if(loadGame(${s})){closeModal();showToast('📂 슬롯 ${s} 불러오기 완료!');}else showToast('빈 슬롯입니다.');">로드</button></div></div>`;
+      }
+      html += `<button class="m-btn red" onclick="if(confirm('현재 진행을 초기화할까요?')) resetGame()">🔄 새 게임 초기화</button>`;
+      body.innerHTML = html;
+    }
+  }
+  function closeModal() { document.getElementById('modal-backdrop').style.display = 'none'; }
+
+  // === 모달 액션 헬퍼 ===
+  function submitHiddenCode() {
+    const val = (document.getElementById('hidden-code-inp')?.value || '').trim();
+    if (val === HIDDEN_UNLOCK_CODE) {
+      state.hiddenUnlocked = true; saveGameNow();
+      showToast('✨ 히든 캐릭터 11종이 모두 해금되었습니다!');
+      openModal('hidden_code');
+    } else showToast('❌ 코드가 일치하지 않습니다.');
+  }
+  function selectHiddenChar(id) {
+    state.hiddenChar = id; state.hiddenDashStage = 0;
+    state.yoriichi13Active = false; state.muzanTentacleActive = false; state.gyomeiSpinActive = false;
+    state.kokushiboLongSword = false; state.hantenguForm = false; state.hantenguTimer = 0;
+    state.leviGearActive = false; state.leviGas = state.leviGasMax; state.leviGasRecharging = false;
+    doumaClones = []; zohakutenDragons = [];
+    recalcStats(true); saveGameNow(); closeModal();
+    showToast(id ? `✨ [${HIDDEN_CHARS[id].name}] 선택 완료!` : '🚶 일반 캐릭터로 복귀했습니다.');
+  }
+  function equipWeapon(id) { state.weaponId = id; openModal('weapons'); }
+  function buyWeapon(id, price) {
+    if (state.money < price) return showToast('💸 자금이 부족합니다!');
+    state.money -= price; state.ownedWeapons.push(id); state.weaponId = id;
+    showToast('🔫 무기 구매 & 장착 완료!'); openModal('weapon_shop');
+  }
+  function buySkill(id) {
+    const s = SKILLS.find(x => x.id === id); if (!s || state.money < s.price) return showToast('💸 자금 부족!');
+    state.money -= s.price; state.ownedSkills.push(id);
+    showToast(`⚡ [${s.name}] 습득 완료!`); openModal('skills');
+  }
+  function equipSkillSlot(id, idx) {
+    state.equippedSkills = state.equippedSkills.map(x => x === id ? null : x);
+    state.equippedSkills[idx] = id;
+    openModal('skills');
+  }
+  function trainStat(k, cost) {
+    if (state.money < cost) return showToast('💸 자금 부족!');
+    state.money -= cost; state[k]++; recalcStats(false); gainXp(35);
+    showToast('💪 훈련 완료! 능력치가 상승했습니다.'); openModal('train_status');
+  }
+  function buyVehicle(id) {
+    const v = VEHICLES.find(x => x.id === id); if (!v || state.money < v.price) return showToast('💸 자금 부족!');
+    state.money -= v.price; state.ownedVehicles.push(id); state.vehicleId = id; state.carHp = v.hp; state.carMaxHp = v.hp; state.fuel = v.fuelCap;
+    showToast(`${v.ico} ${v.name} 구매 완료!`); openModal('car_dealer');
+  }
+  function selectVehicle(id) {
+    const v = VEHICLES.find(x => x.id === id); if (!v) return;
+    state.vehicleId = id; state.carHp = v.hp; state.carMaxHp = v.hp; state.fuel = v.fuelCap;
+    openModal('car_dealer');
+  }
+  function refuelVehicle() {
+    const v = getActiveVehicle(); if (!v) return showToast('보유 차량이 없습니다.');
+    if (state.money < 120) return showToast('💸 $120 필요!');
+    state.money -= 120; state.carHp = v.hp; state.fuel = v.fuelCap;
+    showToast('⛽ 차량 완충 & 정비 완료!');
+  }
+  function joinCompany(id) {
+    state.companyId = id; state.companyWorkedDays = 0;
+    const c = getCurCompany();
+    showToast(`${c.ico} [${c.name}] 신입사원으로 입사했습니다!`);
+    openModal('corp_career');
+  }
+  function workAtCompany() {
+    const comp = getCurCompany(); if (!comp) return;
+    const prevRank = getCorpRankIdx();
+    state.companyWorkedDays = (state.companyWorkedDays || 0) + 1;
+    const pay = Math.round(comp.basePay * (1 + prevRank * 0.35));
+    applyWorkIncome(pay, `${comp.name} 급여`);
+    if (comp.id === 'biocore') { state.hp = state.maxHp; state.st = state.maxSt; }
+    gainXp(55); changeReputation(2, '기업 근무');
+    if (getCorpRankIdx() > prevRank) showToast(`🎉 축하합니다! [${getCorpRankName()}]으로 진급했습니다!`);
+    saveGame(); openModal('corp_career');
+  }
+  function quitCompany() {
+    state.companyId = null; state.companyWorkedDays = 0;
+    showToast('💼 퇴사 처리되었습니다.'); openModal('corp_career');
+  }
+  function cancelTaxiMission() { state.taxiMission = null; state.navTarget = null; openModal('taxi_delivery'); }
+  function cancelDeliveryMission() { state.delivery = null; state.navTarget = null; openModal('taxi_delivery'); }
+  function travelToPoint(x, y, name, fee, ico, mode) {
+    if (!payTransitFare(fee, mode)) return;
+    closeModal(); if (state.inside) exitBuilding();
+    startTravelOverlay(`${ico} ${name} 행`, `이동 중 ➔ ${name}`, ico, 1.4, () => { state.x = x; state.y = y; ensurePlayerNotStuck(); showToast(`${ico} [${name}] 도착!`); });
+  }
+  function doQuickWork(pay, name) {
+    applyWorkIncome(pay, name); gainXp(40); changeReputation(2, '성실 근무'); closeModal();
+  }
+  function upgradeSecurityHub(did) {
+    const ds = state.districtState[did] || (state.districtState[did] = { conquered: true, securityLv: 0 });
+    const next = SECURITY_HUB_LEVELS[ds.securityLv || 0];
+    if (!next || state.money < next.cost) return showToast('💸 자금 부족!');
+    state.money -= next.cost; ds.securityLv = next.lv;
+    syncSecurityDrones(); saveGameNow(); closeModal();
+    showToast(`${next.ico} ${next.name} 업그레이드 완료!`);
+  }
+  function startBuildPreviewByIdx(idx) { startBuildPreview(BUILD_PURPOSES[idx]); }
+  function toggleAllyActive(id) {
+    for (const a of [...(state.allies || []), ...(state.demons || [])]) if (a.id === id) a.active = !a.active;
+    openModal('allies');
+  }
+  function recruitCitizen() {
+    if (state.money < 500) return showToast('💸 $500 필요!');
+    state.money -= 500;
+    state.allies.push({ id: nextEntId++, name: `동료 ${state.allies.length + 1}호`, active: true, lv: Math.max(1, state.lv), teamwork: 20, x: state.x + 30, y: state.y, facing: 0, walkPhase: 0, atkCd: 0.4, shirt: '#34d399', jacket: '#065f46' });
+    closeModal(); showToast('🤝 새로운 동료를 영입했습니다!');
+  }
+  function saveNotesText() { state.notesText = document.getElementById('note-ta')?.value || ''; saveGameNow(); showToast('💾 메모 저장 완료!'); }
+  function tradeStock(id, delta) {
+    const st = state.stocks[id]; if (!st) return;
+    if (delta > 0) { if (state.money < st.price) return showToast('💸 자금 부족!'); state.money -= st.price; st.shares++; }
+    else { if (st.shares <= 0) return showToast('보유 주식이 없습니다.'); state.money += st.price; st.shares--; }
+    openModal('internet_notes');
+  }
+  function rollGacha() {
+    if (state.money < 200) return showToast('💸 $200 필요!');
+    state.money -= 200;
+    const item = pick(GACHA_ITEMS);
+    if (item.cash) state.money += item.cash;
+    if (item.stat) { state[`${item.stat}Lv`]++; recalcStats(false); }
+    showToast(`🎁 가차 결과: ${item.ico} ${item.name} 획득!`);
+  }
+  function sendChatMsg() {
+    const inp = document.getElementById('chat-inp');
+    const txt = (inp?.value || '').trim();
+    if (!txt) return;
+    pushChatMsg(txt, false);
+    openModal('internet_chat');
+  }
+  function placeInteriorDeco(ico, cost) {
+    if (!state.inside || state.money < cost) return showToast('💸 자금 부족!');
+    state.money -= cost;
+    if (!state.inside.decos) state.inside.decos = [];
+    state.inside.decos.push({ x: clamp(state.x - 22, 24, 490), y: clamp(state.y - 18, 60, 310), ico });
+    state.interior = buildInteriorFor(state.inside);
+    closeModal(); showToast(`🛠️ ${ico} 실내 배치 완료!`);
+  }
+  function teleportToInvasion() {
+    if (!state.activeInvasion) return;
+    closeModal(); if (state.inside) exitBuilding();
+    state.x = state.activeInvasion.x; state.y = state.activeInvasion.y + 150;
+    ensurePlayerNotStuck();
+    showToast(`🚁 [${state.activeInvasion.name}] 현장에 긴급 투입되었습니다!`);
+  }
+
+  // === 버튼 배치 편집기 · HUD 토글 · 튜토리얼 · 리셋 ===
+  let layoutTarget = 'joy';
+  function openLayoutEditor() {
+    document.body.classList.add('layout-edit-mode');
+    document.getElementById('layout-editor-bar').style.display = 'flex';
+    selectLayoutTarget('joy');
+  }
+  function selectLayoutTarget(t) {
+    layoutTarget = t;
+    ['joy', 'act', 'bar'].forEach(k => document.getElementById(`le-tab-${k}`)?.classList.toggle('active', k === t));
+  }
+  function updateLayoutSlider() {
+    const sc = parseFloat(document.getElementById('le-scale').value);
+    const al = parseFloat(document.getElementById('le-alpha').value);
+    document.getElementById('le-scale-val').textContent = `${Math.round(sc * 100)}%`;
+    document.getElementById('le-alpha-val').textContent = `${Math.round(al * 100)}%`;
+    const map = { joy: 'joy-zone', act: 'action-pad', bar: 'bottom-bar' };
+    const el = document.getElementById(map[layoutTarget]);
+    if (el) { el.style.transform = layoutTarget === 'bar' ? `translateX(-50%) scale(${sc})` : `scale(${sc})`; el.style.opacity = al; }
+  }
+  function resetControlLayout() {
+    ['joy-zone', 'action-pad', 'bottom-bar'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.transform = id === 'bottom-bar' ? 'translateX(-50%)' : ''; el.style.opacity = '1'; } });
+  }
+  function closeLayoutEditor() {
+    document.body.classList.remove('layout-edit-mode');
+    document.getElementById('layout-editor-bar').style.display = 'none';
+  }
+
+  function toggleLeftHud(show) {
+    document.getElementById('top-left').style.display = show ? 'block' : 'none';
+    document.getElementById('top-left-mini').style.display = show ? 'none' : 'block';
+  }
+  function toggleMinimapHud(show) {
+    document.getElementById('minimap-box').style.display = show ? 'flex' : 'none';
+    document.getElementById('minimap-mini').style.display = show ? 'none' : 'block';
+  }
+  function toggleRightMenu() { document.getElementById('right-menu-drawer').classList.toggle('open'); }
+  function adjustZoom(d) { state.zoom = clamp((state.zoom || 1) + d, 0.65, 1.45); }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  }
+
+  const TUT_STEPS = [
+    { badge: '1 / 4 · 환영', title: '네온 시티 v38 Full에 오신 것을 환영합니다!', body: '좌측 조이스틱(또는 WASD)으로 이동하고, 우측 공격/질주/점프 버튼과 하단 4슬롯 스킬바로 전투를 즐길 수 있습니다.' },
+    { badge: '2 / 4 · 풀 카지노', title: '🎰 신규 바카라 · 사다리타기 + 블랙잭 · 하이로우 · 슬롯!', body: '우상단 [🎰 카지노] 버튼으로 언제든 입장 가능합니다. 연승 보너스가 걸린 바카라·사다리타기와 사채 대출을 즐겨 보세요 (연체 시 추심원 주의!).' },
+    { badge: '3 / 4 · 생활 · 미션', title: '🚕 택시 · 📦 배달 · 🏢 4대 기업 · 아파트 벨튀', body: '지하철↔버스 35분 무료 환승, 리버뷰 아파트 호수 매입/배달/벨튀, 4대 기업 진급(고직급 암살 표적)과 단톡방 현상수배가 모두 복구되었습니다.' },
+    { badge: '4 / 4 · 히든 11종 & 산악 능선', title: '✨ 히든 11종 (4슬롯 통일) & 56구역 최종 요새', body: '우상단 [메뉴 ➔ 히든 11종 선택]에서 통합 코드(Allwp2oedksllqpq)로 도우마·조하쿠텐·리바이 등 11종을 해금해 보세요!' }
+  ];
+  let tutIdx = 0;
+  function startTutorial() { tutIdx = 0; document.getElementById('tutorial-overlay').style.display = 'flex'; renderTutorial(); }
+  function renderTutorial() {
+    const s = TUT_STEPS[tutIdx];
+    document.getElementById('tut-badge').textContent = s.badge;
+    document.getElementById('tut-title').textContent = s.title;
+    document.getElementById('tut-body').textContent = s.body;
+    document.getElementById('tut-dots').innerHTML = TUT_STEPS.map((_, i) => `<span class="tut-dot ${i === tutIdx ? 'active' : ''}"></span>`).join('');
+    document.getElementById('tut-next-btn').textContent = tutIdx === TUT_STEPS.length - 1 ? '시작하기 ▶' : '다음 ▶';
+  }
+  function stepTutorial(dir) {
+    tutIdx += dir;
+    if (tutIdx < 0) tutIdx = 0;
+    if (tutIdx >= TUT_STEPS.length) finishTutorial();
+    else renderTutorial();
+  }
+  function finishTutorial() { state.tutorialDone = true; document.getElementById('tutorial-overlay').style.display = 'none'; saveGameNow(); }
+
+  function loadFromGameOver() {
+    document.getElementById('gameover-overlay').style.display = 'none';
+    if (!loadGame(state.activeSaveSlot)) resetGame();
+  }
+  function resetGame() {
+    document.getElementById('gameover-overlay').style.display = 'none';
+    safeStore.del(getSlotKey(state.activeSaveSlot));
+    state = createInitialState();
+    enemies = []; bullets = []; citizens = []; trafficCars = [];
+    recalcStats(true);
+    showToast('🔄 네온 시티 v38 Full을 새로 시작했습니다!');
+  }
+
+  // === 키보드 · 터치 조이스틱 · 리사이즈 ===
+  window.addEventListener('keydown', e => {
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+    keys[e.code] = true;
+    if (e.code === 'Space') { e.preventDefault(); if (state.sportGame) triggerSportShoot(); else triggerPlayerJump(); }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { if (state.hiddenChar) cycleHiddenDash(); else state.dashing = true; }
+    if (e.code === 'KeyJ' || e.code === 'Enter') state.holdingAtk = true;
+    if (e.code === 'Digit1') useSkill(0);
+    if (e.code === 'Digit2') useSkill(1);
+    if (e.code === 'Digit3') useSkill(2);
+    if (e.code === 'Digit4') useSkill(3);
+    if (e.code === 'KeyQ') toggleHiddenPassive();
+    if (e.code === 'KeyR') useReverseCursedHeal();
+    if (e.code === 'KeyE') triggerInteract();
+    if (e.code === 'KeyF') openSmallTalk();
+    if (e.code === 'KeyP') requestPoliceSupport();
+    if (e.code === 'KeyM') { if (state.worldMapOpen) closeWorldMap(); else openWorldMap(); }
+  });
+  window.addEventListener('keyup', e => {
+    keys[e.code] = false;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') state.dashing = false;
+    if (e.code === 'KeyJ' || e.code === 'Enter') state.holdingAtk = false;
+  });
+
+  const joyZone = document.getElementById('joy-zone');
+  const joyKnob = document.getElementById('joy-knob');
+  function updateJoy(clientX, clientY) {
+    const r = joyZone.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let dx = clientX - cx, dy = clientY - cy;
+    const maxR = r.width * 0.38, d = Math.hypot(dx, dy);
+    if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joy.dx = dx / maxR; joy.dy = dy / maxR;
+  }
+  joyZone.addEventListener('pointerdown', e => { joy.active = true; joy.id = e.pointerId; joyZone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
+  joyZone.addEventListener('pointermove', e => { if (joy.active && e.pointerId === joy.id) updateJoy(e.clientX, e.clientY); });
+  const endJoy = e => { if (joy.active && e.pointerId === joy.id) { joy.active = false; joy.dx = 0; joy.dy = 0; joyKnob.style.transform = 'translate(0,0)'; } };
+  joyZone.addEventListener('pointerup', endJoy);
+  joyZone.addEventListener('pointercancel', endJoy);
+
+  const btnAtk = document.getElementById('btn-atk');
+  btnAtk.addEventListener('pointerdown', e => { e.preventDefault(); state.holdingAtk = true; performAttack(); });
+  window.addEventListener('pointerup', () => { state.holdingAtk = false; if (!state.hiddenChar) state.dashing = false; });
+
+  const btnDash = document.getElementById('btn-dash');
+  btnDash.addEventListener('pointerdown', e => { e.preventDefault(); if (state.hiddenChar) cycleHiddenDash(); else state.dashing = true; });
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  // 전역 onclick 바인딩 노출
+  Object.assign(window, {
+    state,
+    toggleLeftHud, toggleMinimapHud, toggleRightMenu, toggleFullscreen, adjustZoom,
+    openModal, closeModal, openWorldMap, closeWorldMap, setWorldNav,
+    navToFinalFortress, clearNavTarget, requestPoliceSupport,
+    placeDefenseItem, repairAllDefenseWalls, buildIslandCabin, enterIslandMode, returnToMainland, startDefenseMode,
+    toggleAttackMode, openSmallTalk, triggerInteract,
+    resizeBuildPreview, snapBuildPreviewToPlayer, confirmBuildPreview, cancelBuildPreview, startBuildPreviewByIdx,
+    triggerSportShoot, stopSportGame, closeArcadeGame,
+    openLayoutEditor, selectLayoutTarget, updateLayoutSlider, resetControlLayout, closeLayoutEditor,
+    useSkill, useReverseCursedHeal, toggleHiddenPassive, triggerPlayerJump, toggleVehicle,
+    setCasinoTab, playBaccarat, selectLadderLane, playNeonLadder,
+    startBlackjack, bjHit, bjStand, bjDouble,
+    startHiLow, playHiLowGuess, cashOutHiLow, spinCasinoSlots, takeLoan, repayLoan,
+    goAptFloor, ringAptBellPrank, buyAptRoom, startDeliveryMission, startTaxiMission, cancelTaxiMission, cancelDeliveryMission,
+    joinCompany, workAtCompany, quitCompany, spawnBountyTarget, sendChatMsg, teleportToInvasion,
+    submitHiddenCode, selectHiddenChar, equipWeapon, buyWeapon, buySkill, equipSkillSlot,
+    trainStat, buyVehicle, selectVehicle, refuelVehicle, travelToPoint,
+    doQuickWork, upgradeSecurityHub, toggleAllyActive, recruitCitizen, saveNotesText, tradeStock, rollGacha, placeInteriorDeco,
+    startTutorial, stepTutorial, finishTutorial, loadFromGameOver, resetGame, saveGameNow, loadGame, showToast
+  });
+
+  // === 게임 초기화 & 메인 루프 시작 ===
+  resizeCanvas();
+  loadGame(1);
+  syncSecurityDrones();
+  recalcStats(false);
+  if (!state.tutorialDone) startTutorial();
+
+  let lastTs = performance.now(), mmTick = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    updateGame(dt);
+    drawGame();
+    updateHUD();
+    mmTick++;
+    if (mmTick % 6 === 0) drawMinimap();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
